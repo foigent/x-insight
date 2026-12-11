@@ -58,7 +58,7 @@ func ObservationProfiles() []string {
 
 func ValidObservationProfile(profile string) bool {
 	switch profile {
-	case RuntimeProfile, AttemptProfile, CapabilityProfile, PolicyProfile, DestinationProfile:
+	case RuntimeProfile, AttemptProfile, CapabilityProfile, PolicyProfile, DestinationProfile, MediaChargeProfile:
 		return true
 	}
 	return false
@@ -76,7 +76,11 @@ func DecodeObservation(raw []byte) (Observation, error) {
 	if err != nil {
 		return d, ErrInvalid
 	}
-	schema, err := compiledObservationSchema()
+	loadSchema := compiledObservationSchema
+	if m["profile"] == MediaChargeProfile {
+		loadSchema = compiledMediaChargeSchema
+	}
+	schema, err := loadSchema()
 	if err != nil {
 		return d, err
 	}
@@ -87,7 +91,7 @@ func DecodeObservation(raw []byte) (Observation, error) {
 	if err != nil || !bytes.Equal(raw, canonical) || json.Unmarshal(raw, &d) != nil {
 		return d, ErrInvalid
 	}
-	if !validObservationDomain(d) {
+	if !validObservationDomain(d) || d.Profile == MediaChargeProfile && !validMediaCharge(d) {
 		return Observation{}, ErrInvalid
 	}
 	return d, nil
@@ -146,8 +150,8 @@ func validObservationFields(value any, key string) bool {
 }
 
 func validObservationDomain(d Observation) bool {
-	factID := SourceID(ObservationVersion, d.SourceInstance, d.OrgID, d.ProjectID, d.Profile, d.RequestID, d.SubjectKind, d.SubjectID, d.Kind)
-	if d.SourceFactID != factID || d.EventID != SourceID(ObservationVersion+".revision", factID, d.Revision) || d.SubjectKind == "request" && d.SubjectID != d.RequestID {
+	factID := SourceID(d.SchemaVersion, d.SourceInstance, d.OrgID, d.ProjectID, d.Profile, d.RequestID, d.SubjectKind, d.SubjectID, d.Kind)
+	if d.SourceFactID != factID || d.EventID != SourceID(d.SchemaVersion+".revision", factID, d.Revision) || d.SubjectKind == "request" && d.SubjectID != d.RequestID {
 		return false
 	}
 	if d.Revision != "1" {

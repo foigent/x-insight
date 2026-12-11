@@ -204,6 +204,78 @@ it("shows attempt evidence independently and does not display incomplete fields"
   expect(screen.queryByText("must-not-be-displayed")).toBeNull();
 });
 
+it("shows reported media usage separately from a pending charge or a recorded zero", () => {
+  const pending: Runtime.MediaCharge = {
+    job_id: "synthetic-media", terminal_status: "succeeded", amount_state: "pricing_pending_media_rate_card",
+    units: [
+      { class: "input_images", quantity: "0", authority: "provider_reported", finality: "final", charge_state: "provider_observed_not_customer_chargeable" },
+      { class: "output_images", quantity: "1", authority: "provider_reported", finality: "final", charge_state: "provider_observed_not_customer_chargeable" },
+    ],
+  };
+  const card = (charge: Runtime.MediaCharge, chain = "complete") => <ObservationCard timezone="UTC" observation={{
+    ...observation, chain_state: chain, document: { ...observation.document, observation_kind: "media_charge", media_charge: charge },
+  }} />;
+  const view = render(card(pending));
+  expect(screen.getByText("待计价")).toBeTruthy();
+  expect(screen.getByText("未知")).toBeTruthy();
+  expect(within(screen.getByRole("row", { name: /输入图（张）.*input_images/ })).getByText("0")).toBeTruthy();
+  expect(within(screen.getByRole("row", { name: /输出图（张）.*output_images/ })).getByText("1")).toBeTruthy();
+  view.rerender(card({ ...pending, units: [], amount_state: "charged",
+    customer_charge: { amount_micros: "0", currency: "CNY", amount_scale: 1000000, settlement_ref: "synthetic-ledger" },
+  }));
+  expect(screen.getByText("¥0.00")).toBeTruthy();
+  expect(screen.getByText("媒体用量未知。")).toBeTruthy();
+  view.rerender(card({ ...pending, meter_profile: "alibaba.wan-video.v1", amount_state: "charged",
+    units: [{ ...pending.units[0]!, class: "output_video_milliseconds", quantity: "1250" }],
+    customer_charge: { amount_micros: "1250000", currency: "CNY", amount_scale: 1000000, settlement_ref: "synthetic-ledger" },
+  }));
+  expect(screen.getByText("¥1.25")).toBeTruthy();
+  expect(within(screen.getByRole("row", { name: /输出视频（毫秒）.*output_video_milliseconds/ })).getByText("1250")).toBeTruthy();
+  view.rerender(card({ ...pending, units: [{ ...pending.units[0]!, class: "input_billable_characters", quantity: "18" }] }));
+  expect(within(screen.getByRole("row", { name: /输入计价字符数.*input_billable_characters/ })).getByText("18")).toBeTruthy();
+  const inputToken = { ...pending.units[0]!, class: "input_tokens" as const, quantity: "12" };
+  view.rerender(card({ ...pending, units: [inputToken, { ...inputToken, class: "output_tokens", quantity: "0" }] }));
+  expect(within(screen.getByRole("row", { name: /输出（Token）.*output_tokens/ })).getByText("0")).toBeTruthy();
+  expect(screen.queryByText("output_image_tokens")).toBeNull();
+  view.rerender(card({ ...pending, units: [inputToken] }));
+  expect(screen.queryByText("output_tokens")).toBeNull();
+  view.rerender(card({ ...pending, units: [
+    { ...inputToken, quantity: "14" },
+    { ...inputToken, class: "input_text_tokens", quantity: "0" },
+    { ...inputToken, class: "input_audio_tokens", quantity: "14" },
+    { ...inputToken, class: "output_tokens", quantity: "45" },
+  ] }));
+  expect(within(screen.getByRole("row", { name: /输入音频（Token）.*input_audio_tokens/ })).getByText("14")).toBeTruthy();
+  expect(within(screen.getByRole("row", { name: /输入文本（Token）.*input_text_tokens/ })).getByText("0")).toBeTruthy();
+  expect(screen.getByText("待计价")).toBeTruthy();
+  view.rerender(card(pending, "missing_predecessor"));
+  expect(screen.queryByText("output_images")).toBeNull();
+});
+
+it.each([
+  ["zh-CN", "低于 ¥0.01"],
+  ["en-US", "Less than ¥0.01"],
+] as const)("shows settled media customer charges at fen precision in %s", (locale, belowCent) => {
+  setLegacyLocale(locale);
+  const card = (amountMicros: string) => <ObservationCard timezone="UTC" observation={{
+    ...observation, chain_state: "complete", document: {
+      ...observation.document, observation_kind: "media_charge", media_charge: {
+        job_id: "synthetic-media", terminal_status: "succeeded", amount_state: "charged", units: [],
+        customer_charge: { amount_micros: amountMicros, currency: "CNY", amount_scale: 1000000, settlement_ref: "synthetic-ledger" },
+      },
+    },
+  }} />;
+  const view = render(card("9999"));
+  expect(screen.getByText(belowCent)).toBeTruthy();
+  expect(screen.queryByText("¥0.00")).toBeNull();
+  view.rerender(card("0"));
+  expect(screen.getByText("¥0.00")).toBeTruthy();
+  view.rerender(card("10000"));
+  expect(screen.getByText("¥0.01")).toBeTruthy();
+  view.rerender(card("1255000"));
+  expect(screen.getByText("¥1.26")).toBeTruthy();
+});
+
 it("explains a request-start-only reading without turning a client error into provider failure", async () => {
   const started: Runtime.Observation = { ...observation, document: { ...observation.document,
     profile: "unirouter.runtime-observation.v1", subject_kind: "request", subject_id: request.request_id,

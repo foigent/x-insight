@@ -27,6 +27,13 @@ func (p observationBinding) ProjectionRegistration() connector.ProjectionBinding
 	return connector.ProjectionBinding{ProfileID: string(p)}
 }
 func (p observationBinding) ConnectorRegistration() connector.PortableConnectorBinding {
+	if p == MediaChargeProfile {
+		return connector.PortableConnectorBinding{
+			ConnectorID: ConnectorID, ConnectorVersion: ObservationConnectorVersion, SourceProduct: "unirouter",
+			EventType: "execution.media_charge.recorded", SchemaRef: "foigent://events/unirouter/media-charge/v1",
+			SchemaVersion: "1", SourceSchema: MediaChargeProfile, SourceSchemaSHA256: Hash(mediaChargeSchemaBytes),
+		}
+	}
 	bindings := map[string][2]string{
 		RuntimeProfile:     {"execution.runtime.observed", "runtime-observation"},
 		AttemptProfile:     {"execution.attempt.observed", "attempt-observation"},

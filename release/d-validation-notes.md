@@ -1,3 +1,11 @@
+# FPV28 / schema 50 source candidate
+
+FPV28 admits and validates the authorized Media Charge profile alongside Runtime. Media usage and customer settlement are associated with the same source, project, request, job and terminal time, under the intersection of details, source-runtime and source-cost grants. A reported zero, an unknown amount and a settled customer charge remain distinct. Completed V1 keeps its existing contract.
+
+Migration 50 adds the new profile constraints and preserves existing source documents and cursors. The exact signed FPV27/schema 49 predecessor requires its own Linux delta, backup, migration and recovery proof. An application-only rollback to FPV27 is disabled. The public FPV27 authority remains bound to its original bytes.
+
+## Historical source candidates
+
 # FPV27 / schema 49 source candidate
 
 The development profile `0.2.0-dev.fpv27` retains the schema 49 migration set and the exact published FPV25 upgrade basis. New Workbench Readings replay membership and keep gateway and reference totals fixed. Rejected continuations require a fresh reading and authorization changes clear stale results.

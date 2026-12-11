@@ -98,7 +98,7 @@ func decodeCapabilities(raw []byte, observations bool) (Capabilities, error) {
 			switch p {
 			case RuntimeProfile:
 				transports = append(transports, "current_snapshot")
-			case AttemptProfile, CapabilityProfile, PolicyProfile, DestinationProfile:
+			case AttemptProfile, CapabilityProfile, PolicyProfile, DestinationProfile, MediaChargeProfile:
 			case "unirouter.runtime-observation.v2":
 				// Shared capabilities advertise gateway pre-dispatch terminals too.
 				// Recognizing metadata does not authorize XI registration or consumption.

@@ -17,8 +17,8 @@ var (
 const (
 	ProductName         = "x-insight"
 	ConfigSchemaVersion = "xinsight.config.v1"
-	DatabaseSchemaMin   = "49"
-	DatabaseSchemaMax   = "49"
+	DatabaseSchemaMin   = "50"
+	DatabaseSchemaMax   = "50"
 	PostgresMajorMin    = "16"
 	PostgresMajorMax    = "16"
 	APIVersion          = "xinsight.investigation.v1"

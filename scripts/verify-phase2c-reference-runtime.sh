@@ -151,6 +151,7 @@ tree_contains() {
 # per-side evidence revision parameters. FPV27 binds the reviewed scoped
 # request lookup and shared readiness digest implementation. The fixtures and
 # migration tree retain their existing pins.
+# Media charge metadata adds only schema 50 for the opt-in scoped observation.
 # Runtime verification stays read-only; stale-baseline rejection is mandatory.
 protocol_workflow=".github/workflows/foigent-protocol-conformance.yml"
 expected_protocol_action='        uses: foigent/event-connector-spec/actions/source-neutral-v2@ad8fe7a38c9d7335657630baa8670dd07556b98c'
@@ -175,7 +176,7 @@ while read -r expected path; do
     exit 1
   fi
 done <<'BASELINE'
-f9c9e98bdf89c90da0300fba351b585387e4fd15daa5791a4acc6dd9055727c9 api/openapi/prd2-v1.yaml
+48740c758c24a6fc406e9a05b6c364dc981c9f9131efe1ff6d73fc81dd4c6479 api/openapi/prd2-v1.yaml
 7147f90de8c5686f5575ee8ed313ed1425c7051b59143240d35a006421adb58d cmd/xinsight-launcher/main.go
 73a609ed59aa34093d4b611140bd468bef828b13f828d97c97e5b3a02e1ff69a cmd/xinsight-server/main.go
 fe6c8436a5b42800e31e7cd63dba1226cb2134c223998abfdb889da523493856 cmd/xinsightctl/main.go
@@ -249,7 +250,7 @@ migration_digest="$(
     sha256sum |
     awk '{print $1}'
 )"
-if [[ "${migration_digest}" != "7f62ed567e2f5175bd2b0b7817fc403554aa12e287a2e75170fd5d89c81f54e4" ]]; then
+if [[ "${migration_digest}" != "6819c1fc7bc1b4f069065ba713f86e2785c3962f3b3015f0108c13232931b982" ]]; then
   echo "Phase 2C runtime gate: migration tree changed (${migration_digest})" >&2
   exit 1
 fi

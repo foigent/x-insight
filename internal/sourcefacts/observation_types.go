@@ -30,6 +30,7 @@ type Observation struct {
 	Policy            *PolicyObservation      `json:"policy,omitempty"`
 	Destination       *DestinationObservation `json:"destination,omitempty"`
 	Measurement       *Measurement            `json:"measurement,omitempty"`
+	MediaCharge       *MediaCharge            `json:"media_charge,omitempty"`
 }
 
 type RuntimeObservation struct {
