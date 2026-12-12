@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/foigent/x-insight/internal/access"
+	"github.com/foigent/x-insight/internal/buildinfo"
 	"github.com/foigent/x-insight/internal/checkpointepoch"
 	"github.com/foigent/x-insight/internal/hostctl"
 	"github.com/foigent/x-insight/internal/workspace"
@@ -23,7 +24,11 @@ func TestVersionAndUsageAreAvailableWithoutHostMutation(t *testing.T) {
 	if err := run(context.Background(), []string{"version", "--json"}, &output); err != nil {
 		t.Fatalf("version: %v", err)
 	}
-	if !strings.Contains(output.String(), `"product_name": "x-insight"`) || !strings.Contains(output.String(), `"database_schema_min": "49"`) || !strings.Contains(output.String(), `"database_schema_max": "49"`) {
+	var version buildinfo.Info
+	if err := json.Unmarshal(output.Bytes(), &version); err != nil {
+		t.Fatalf("decode version: %v", err)
+	}
+	if version.ProductName != "x-insight" || version.DatabaseSchemaMin != buildinfo.DatabaseSchemaMin || version.DatabaseSchemaMax != buildinfo.DatabaseSchemaMax {
 		t.Fatalf("version output=%s", output.String())
 	}
 	if err := run(context.Background(), []string{"unknown"}, &bytes.Buffer{}); err == nil {

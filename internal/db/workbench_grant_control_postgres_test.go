@@ -3,10 +3,14 @@ package db_test
 import (
 	"context"
 	"encoding/json"
-	"github.com/foigent/x-insight/internal/db"
+	"fmt"
 	"reflect"
+	"strconv"
 	"testing"
 	"time"
+
+	"github.com/foigent/x-insight/internal/buildinfo"
+	"github.com/foigent/x-insight/internal/db"
 )
 
 func TestWorkbenchGrantControlAtomicRevisionScopeAndReaderFence(t *testing.T) {
@@ -114,7 +118,6 @@ func TestWorkbenchGrantControlAtomicRevisionScopeAndReaderFence(t *testing.T) {
 }
 
 // This vector requires an explicitly supplied disposable PostgreSQL fixture.
-// Local content implementation runs only the pure tests, never this fixture.
 func TestWorkbenchGrantContentDomainsCheckAndLegacyReplacement(t *testing.T) {
 	f := newSourceFixture(t)
 	p, all, rev, yes, no := "content-project", "*", int64(0), true, false
@@ -163,13 +166,21 @@ func TestWorkbenchGrantContentDomainsCheckAndLegacyReplacement(t *testing.T) {
 	}
 	// Current-schema support must still reject dirty and future ledgers before
 	// either a preview or an application can mutate grants, audits or sequences.
+	var currentMigration string
+	if err := f.admin.QueryRow(`SELECT max(version) FROM schema_migrations`).Scan(&currentMigration); err != nil {
+		t.Fatal(err)
+	}
+	currentSchema, err := strconv.Atoi(buildinfo.DatabaseSchemaMax)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, fence := range []struct {
 		name, version string
 		dirty         bool
-	}{{"dirty_current", "000049_replay_workbench_members", true}, {"future", "000050_unpublished", false}} {
+	}{{"dirty_current", currentMigration, true}, {"future", fmt.Sprintf("%06d_unpublished", currentSchema+1), false}} {
 		t.Run(fence.name, func(t *testing.T) {
-			f.exec(`UPDATE schema_migrations SET version=$1,dirty=$2 WHERE version='000049_replay_workbench_members'`, fence.version, fence.dirty)
-			defer f.exec(`UPDATE schema_migrations SET version='000049_replay_workbench_members',dirty=false WHERE version=$1`, fence.version)
+			f.exec(`UPDATE schema_migrations SET version=$1,dirty=$2 WHERE version=$3`, fence.version, fence.dirty, currentMigration)
+			defer f.exec(`UPDATE schema_migrations SET version=$1,dirty=false WHERE version=$2`, currentMigration, fence.version)
 			check(r, true)
 			before := snapshot()
 			if _, err := f.consumerStore.ChangeWorkbenchGrant(f.ctx, r, false); err == nil {

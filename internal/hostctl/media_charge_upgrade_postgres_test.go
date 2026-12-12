@@ -31,6 +31,32 @@ func TestMediaChargeSchema49TransitionPreservesPriorFacts(t *testing.T) {
 	}
 	defer admin.Close()
 	id := testsourcefacts.RegisterSource(t, admin)
+	grants, err := db.OpenSourceFactsStore(credentials.AdminDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer grants.Close()
+	project, revision := "2", int64(0)
+	grant := db.WorkbenchGrantChange{
+		SchemaVersion: "xinsight.workbench-grant-change.v1", Action: "create",
+		ID: "10000000-0000-4000-8000-000000000050", Subject: "xs_a1a1a1a1a1a1a1a1", Source: id,
+		SourceProject: &project, CostProject: &project, ExpectedRevision: &revision,
+		Capabilities: []string{"details", "source_runtime", "source_cost"},
+	}
+	if created, err := grants.ChangeWorkbenchGrant(ctx, grant, false); err != nil || !created.Changed || created.Revision != 1 {
+		t.Fatalf("create project grant on schema49: %+v %v", created, err)
+	}
+	assertGrant := func(database *sql.DB, active bool, wantRevision int64) {
+		t.Helper()
+		var gotActive bool
+		var gotRevision int64
+		var gotProject string
+		err := database.QueryRowContext(ctx, `SELECT active,revision,source_project_ref
+			FROM workbench_access_grants WHERE id=$1 AND source_system_id=$2`, grant.ID, id).Scan(&gotActive, &gotRevision, &gotProject)
+		if err != nil || gotActive != active || gotRevision != wantRevision || gotProject != project {
+			t.Fatalf("project grant want active=%t revision=%d: got active=%t revision=%d project=%q: %v", active, wantRevision, gotActive, gotRevision, gotProject, err)
+		}
+	}
 	testsourcefacts.Replay(t, admin, credentials.ImporterDSN, id, testsourcefacts.Load(t, testsourcefacts.Media), "1")
 	capture := func(database *sql.DB) [2]string {
 		t.Helper()
@@ -80,6 +106,7 @@ func TestMediaChargeSchema49TransitionPreservesPriorFacts(t *testing.T) {
 	if capture(restoredDB) != before {
 		t.Fatal("restored schema49 facts or cursors differ")
 	}
+	assertGrant(restoredDB, true, 1)
 	if err := manager.VerifyRoleBoundaries(ctx, restored); err != nil {
 		t.Fatal(err)
 	}
@@ -96,5 +123,18 @@ func TestMediaChargeSchema49TransitionPreservesPriorFacts(t *testing.T) {
 	if manifest, err := InspectCleanBaselineSchemaContract(ctx, admin); err != nil || !manifest.Valid {
 		t.Fatalf("migrated schema does not match native schema 50: valid=%v, err=%v", manifest.Valid, err)
 	}
-	t.Log("migrated nonempty FPV27 schema49 to schema50; legacy source hashes and exact cursors kept; schema contract matches")
+	assertGrant(admin, true, 1)
+	revision = 1
+	grant.Action = "revoke"
+	grant.Capabilities = []string{}
+	if checked, err := grants.ChangeWorkbenchGrant(ctx, grant, true); err != nil || !checked.CheckOnly || checked.Changed {
+		t.Fatalf("preview project grant revocation on schema50: %+v %v", checked, err)
+	}
+	assertGrant(admin, true, 1)
+	if revoked, err := grants.ChangeWorkbenchGrant(ctx, grant, false); err != nil || !revoked.Changed || revoked.Revision != 2 {
+		t.Fatalf("revoke migrated project grant on schema50: %+v %v", revoked, err)
+	}
+	assertGrant(admin, false, 2)
+	assertGrant(restoredDB, true, 1)
+	t.Log("migrated nonempty FPV27 schema49 to schema50; original facts and cursors kept; project grant can be revoked on the migrated database while the restored database retains the original")
 }
