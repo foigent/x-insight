@@ -1144,6 +1144,15 @@ def check_fpv17_upgrade_delta(database_samples=None, old_schema=45) -> dict:
     stable = ('workbench_access_grants', 'work_event_collections', 'work_event_documents',
               'connector_installation_source_bindings', 'installation_identity', 'role_boundary',
               'source_fact_streams', 'source_content_collections', 'adapter_import_states')
+    workbench_relations = ('workbench_reading_members','workbench_legacy_reading_members',
+                           'workbench_replayed_reading_facts','evidence_publications')
+    publication_acl = {
+        'owners': {t:'xinsight_admin' for t in workbench_relations},
+        'tables': [[t,r,'SELECT',False] for t in workbench_relations
+                   for r in ('xinsight_reader','xinsight_workspace','xinsight_importer')]
+                  + [['evidence_publications','xinsight_importer','INSERT',False]],
+        'columns': [[c,'xinsight_workspace','UPDATE',False] for c in ('calculated_total_micros','gateway_total_micros')],
+    }
     before = {
         'status': {'managed': True, 'install_state': {'current': old, 'database_schema_current': str(old_schema)}},
         'release': old['release_dir'], 'server_invocation': 'a'*32,
@@ -1164,6 +1173,10 @@ def check_fpv17_upgrade_delta(database_samples=None, old_schema=45) -> dict:
         before['account_inventory']={'count':3,'sha256':'e'*64}
         before['account_ticket_summary']={'total':1,'pending':1}
         before['account_state_digests']={t:'d'*64 for t in ('authority','accounts','password_tickets')}
+    if old_schema==49:
+        before['table_acl_rows'].update({t:'schema49-acl' for t in workbench_relations})
+        before['workbench_publication_acl'] = copy.deepcopy(publication_acl)
+        before['sync_privileges'] = copy.deepcopy(privileges)
     after = copy.deepcopy(before)
     after.update(status={'managed': True, 'active_journal': None,
                          'install_state': {'current': new, 'previous': old, 'database_schema_current': schema}},
@@ -1191,16 +1204,8 @@ def check_fpv17_upgrade_delta(database_samples=None, old_schema=45) -> dict:
             'checksum_sha256':'sha256:'+hashlib.sha256((root/'migrations'/(name+'.up.sql')).read_bytes()).hexdigest(),
             'dirty':False,'applied_at':'2026-01-02T00:00:00Z'})
     after['table_acl_rows'].update({t: 'reviewed-new-acl' for t in tables})
-    workbench_relations = ('workbench_reading_members','workbench_legacy_reading_members',
-                           'workbench_replayed_reading_facts','evidence_publications')
     after['table_acl_rows'].update({t:'schema49-acl' for t in workbench_relations})
-    after['workbench_publication_acl'] = {
-        'owners': {t:'xinsight_admin' for t in workbench_relations},
-        'tables': [[t,r,'SELECT',False] for t in workbench_relations
-                   for r in ('xinsight_reader','xinsight_workspace','xinsight_importer')]
-                  + [['evidence_publications','xinsight_importer','INSERT',False]],
-        'columns': [[c,'xinsight_workspace','UPDATE',False] for c in ('calculated_total_micros','gateway_total_micros')],
-    }
+    after['workbench_publication_acl'] = copy.deepcopy(publication_acl)
     if database_samples is not None:
         for target, sample in zip((before, after), database_samples):
             target['migration_rows'] = sample['migration_rows']
@@ -1209,6 +1214,9 @@ def check_fpv17_upgrade_delta(database_samples=None, old_schema=45) -> dict:
         after['sync_privileges'] = {k: database_samples[1]['sync_'+k] for k in privileges}
         after['account_boundary'] = database_samples[1].get('account_boundary', after['account_boundary'])
         after['workbench_publication_acl'] = database_samples[1]['workbench_publication_acl']
+        if old_schema==49:
+            before['workbench_publication_acl'] = database_samples[0]['workbench_publication_acl']
+            before['sync_privileges'] = {k: database_samples[0]['sync_'+k] for k in privileges}
     check = {'target': {k:new[k] for k in ('commit','product_version','database_schema')}}
     receipt = {'kind': 'upgrade', 'status': 'completed', 'before': {'commit': old['commit']},
                'after': {'commit': new['commit']}, 'checks': [{'name': 'representative_read', 'status': 'pass'}]}
@@ -1256,20 +1264,43 @@ def check_fpv17_upgrade_delta(database_samples=None, old_schema=45) -> dict:
             ('changed current account revision', lambda s: s['account_state_digests'].update(accounts='changed')),
             ('lost or changed one-use tickets', lambda s: s['account_state_digests'].update(password_tickets='changed')),
         ])
+    if old_schema==49:
+        cases.extend([
+            ('changed established membership ACL', lambda s: s['table_acl_rows'].update(workbench_reading_members='changed')),
+            ('lost existing replayed relation', lambda s: s['table_acl_rows'].pop('workbench_replayed_reading_facts')),
+        ])
+    else:
+        cases.append(('missing required publication relation', lambda s: s['table_acl_rows'].pop('evidence_publications')))
     with tempfile.TemporaryDirectory(prefix='xi-upgrade-delta-') as directory:
         paths = [Path(directory)/name for name in ('before.json', 'after.json', 'check.json', 'receipt.json')]
-        def evaluate(value):
-            for path, data in zip(paths, (before, value, check, receipt)):
+        def evaluate(value, predecessor=before):
+            for path, data in zip(paths, (predecessor, value, check, receipt)):
                 path.write_text(json.dumps(data))
-            return subprocess.run([sys.executable, '-c', code, *map(str, paths), str(root)],
-                                  capture_output=True, text=True)
+            marker=paths[0].with_name('verify-assertion-line')
+            marker.unlink(missing_ok=True)
+            result=subprocess.run([sys.executable, '-', *map(str, paths), str(root)],
+                                  input=code, capture_output=True, text=True)
+            if result.returncode:
+                require(marker.is_file() and marker.read_text().strip().isdecimal(),
+                        'the original verifier did not retain a safe assertion line')
+            return result
         result = evaluate(after)
         require(result.returncode == 0, 'valid exact predecessor-to-current delta rejected: '+result.stderr)
         for name, mutate in cases:
             candidate = copy.deepcopy(after)
             mutate(candidate)
             require(evaluate(candidate).returncode != 0, 'unsafe upgrade delta accepted: '+name)
-    result = {'positive': 1, 'negative': len(cases), 'real_pg_rows': database_samples is not None,'old_schema':old_schema}
+        if old_schema==49:
+            wrong_predecessor=copy.deepcopy(before)
+            wrong_predecessor['workbench_publication_acl']['columns'].pop()
+            require(evaluate(after,wrong_predecessor).returncode != 0,
+                    'changed predecessor workbench column grants were accepted')
+            wrong_predecessor=copy.deepcopy(before)
+            wrong_predecessor['sync_privileges']['functions'].pop()
+            require(evaluate(after,wrong_predecessor).returncode != 0,
+                    'changed predecessor sync function grants were accepted')
+    predecessor_negatives=2 if old_schema==49 else 0
+    result = {'positive': 1, 'negative': len(cases)+predecessor_negatives, 'real_pg_rows': database_samples is not None,'old_schema':old_schema}
     print('fpv17 upgrade exact delta:', json.dumps(result, sort_keys=True))
     return result
 

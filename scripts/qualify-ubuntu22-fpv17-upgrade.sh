@@ -14,6 +14,7 @@ test ! -e "$QUAL"
 mkdir -m 0700 "$QUAL"
 umask 077
 STAGE=preflight
+VERIFY_CHECK=""
 RESTORE_WORKERS=0
 qualification_exit() {
   rc=$?
@@ -22,12 +23,21 @@ qualification_exit() {
     sudo systemctl start xinsight-feed.service xinsight-source-facts.service >/dev/null 2>&1 || true
   fi
   if [ "$rc" -ne 0 ]; then
-    python3 - "$QUAL/qualification-failure.json" "$STAGE" "$rc" <<'PY'
+    python3 - "$QUAL/qualification-failure.json" "$STAGE" "$rc" "$VERIFY_CHECK" <<'PY'
 import json, pathlib, sys
 path, stage, code = pathlib.Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
 assert stage in {'preflight','check_snapshot','check','upgrade','verify'} and 0 < code < 256
-path.write_text(json.dumps({'schema_version':'xinsight.ci-account-upgrade-failure.v1',
-                            'stage':stage,'exit_code':code},sort_keys=True)+'\n')
+failure={'schema_version':'xinsight.ci-account-upgrade-failure.v1','stage':stage,'exit_code':code}
+if stage=='verify':
+    check=sys.argv[4]
+    assert check in {'snapshot','review_body','active_workers','invariants','account_behavior','final_result'}
+    failure['verify_check']=check
+    marker=path.with_name('verify-assertion-line')
+    if check=='invariants' and marker.is_file():
+        line=marker.read_text().strip()
+        if line.isascii() and line.isdecimal() and 0<int(line)<1000:
+            failure['verify_assertion_line']=int(line)
+path.write_text(json.dumps(failure,sort_keys=True)+'\n')
 PY
   fi
   exit "$rc"
@@ -100,16 +110,31 @@ for unit in "${units[@]}"; do
 done
 STAGE=upgrade
 sudo env PATH="$CTL_PATH" "$CTL" upgrade --artifact "$CANDIDATE_ARTIFACT" > "$QUAL/upgrade-receipt-private.json"
+VERIFY_CHECK=snapshot
 STAGE=verify
 snapshot "$QUAL/after-upgrade-private.json"
+VERIFY_CHECK=review_body
 sudo /opt/x-insight/current/bin/xinsightctl review-body-config validate > "$QUAL/review-body-validate-private.json"
+VERIFY_CHECK=active_workers
 for unit in "${units[@]}"; do
   test "$(systemctl is-active "$unit")" = active
   test "$(systemctl show "$unit" --property=InvocationID --value)" != "$(cat "$QUAL/$unit.before-upgrade-invocation")"
 done
+VERIFY_CHECK=invariants
 python3 - "$QUAL/before-private.json" "$QUAL/after-upgrade-private.json" "$QUAL/upgrade-check-private.json" "$QUAL/upgrade-receipt-private.json" "$CANDIDATE_PAYLOAD" > "$QUAL/qualification-base.json" <<'PY'
 import collections, hashlib, json, pathlib, sys
+
+def record_assertion(exception_type, exception, traceback):
+    if exception_type is AssertionError:
+        while traceback.tb_next is not None:
+            traceback=traceback.tb_next
+        if traceback.tb_frame.f_code.co_filename=='<stdin>':
+            marker=pathlib.Path(sys.argv[1]).with_name('verify-assertion-line')
+            marker.write_text(str(traceback.tb_lineno)+'\n')
+    sys.__excepthook__(exception_type,exception,traceback)
+
 before,after,check,receipt=[json.loads(pathlib.Path(p).read_text()) for p in sys.argv[1:5]]
+sys.excepthook=record_assertion
 old=before['status']['install_state']['current']; new=after['status']['install_state']['current']
 assert receipt['kind']=='upgrade' and receipt['status']=='completed'
 assert receipt['before']['commit']==old['commit'] and receipt['after']['commit']==check['target']['commit']
@@ -167,12 +192,19 @@ if old_count>=47:
 assert after['account_boundary']=={'initialized':True,'roles_separated':True,'function_owner':'xinsight_admin'}, 'private account authority ACL differs'
 old_acl,new_acl=before['table_acl_rows'],after['table_acl_rows']
 replaced_members='workbench_reading_members'
-assert all(name in new_acl and (name==replaced_members or new_acl[name]==acl) for name,acl in old_acl.items()), 'prior table ACL changed'
-new_workbench_relations={'evidence_publications','workbench_legacy_reading_members','workbench_replayed_reading_facts'}
-new_sync_relations={'connector_sync_controls','connector_sync_slots','connector_sync_runs'} if old_count==45 else set()
-assert set(new_acl)-set(old_acl)==new_sync_relations|new_workbench_relations
+publication_relations={'evidence_publications','workbench_legacy_reading_members','workbench_replayed_reading_facts'}
 workbench_acl=after['workbench_publication_acl']
-workbench_relations=new_workbench_relations|{replaced_members}
+workbench_relations=publication_relations|{replaced_members}
+if old_count==49:
+    assert workbench_relations<=set(old_acl), 'missing schema49 publication relations in predecessor'
+    assert new_acl==old_acl, 'schema50 changed the schema49 relation set or table ACL'
+    old_workbench_acl=before['workbench_publication_acl']
+    assert workbench_acl['owners']==old_workbench_acl['owners'], 'schema50 changed an existing workbench owner'
+    assert all(sorted(workbench_acl[k])==sorted(old_workbench_acl[k]) for k in ('tables','columns')), 'schema50 changed existing workbench permissions'
+else:
+    assert all(name in new_acl and (name==replaced_members or new_acl[name]==acl) for name,acl in old_acl.items()), 'prior table ACL changed'
+    new_sync_relations={'connector_sync_controls','connector_sync_slots','connector_sync_runs'} if old_count==45 else set()
+    assert set(new_acl)-set(old_acl)==new_sync_relations|publication_relations, 'unexpected older-predecessor ACL additions'
 assert workbench_acl['owners']=={name:'xinsight_admin' for name in workbench_relations}
 workbench_grants=[[table,role,'SELECT',False] for table in workbench_relations
                   for role in ('xinsight_reader','xinsight_workspace','xinsight_importer')]
@@ -181,6 +213,8 @@ assert sorted(workbench_acl['tables'])==sorted(workbench_grants)
 assert sorted(workbench_acl['columns'])==[[col,'xinsight_workspace','UPDATE',False] for col in
                                          ('calculated_total_micros','gateway_total_micros')]
 privileges=after['sync_privileges']
+if old_count==49:
+    assert privileges==before['sync_privileges'], 'schema50 changed existing connector sync permissions'
 tables=('connector_sync_controls','connector_sync_slots','connector_sync_runs')
 assert privileges['owners']=={name:'xinsight_admin' for name in tables}
 expected_tables=[[table,role,'SELECT',False] for table in tables
@@ -234,11 +268,13 @@ print(json.dumps({'schema_version':'xinsight.ci-account-upgrade.v1',
                   'target_commit':new['commit']},sort_keys=True))
 PY
 if [ "$MANAGED_ACCOUNT_PRESTATE" = 1 ]; then
+  VERIFY_CHECK=account_behavior
   sudo env GITHUB_ACTIONS=true XINSIGHT_CI_EPHEMERAL_HOST=1 \
     python3 "$ROOT/scripts/ci-fpv21-account-prestate.py" verify \
       "$INSTALLED_INPUT" "$QUAL/account-prestate.private.json" \
       > "$QUAL/account-prestate-result.json"
 fi
+VERIFY_CHECK=final_result
 python3 - "$QUAL" "$MANAGED_ACCOUNT_PRESTATE" <<'PY_FINAL_RESULT'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);result=json.loads((root/'qualification-base.json').read_text())
