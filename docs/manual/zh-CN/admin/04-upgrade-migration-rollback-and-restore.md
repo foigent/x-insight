@@ -355,3 +355,7 @@ BOOTSTRAP/TRAFFIC baton 分别授权。
 | 数据需要回到备份，或 prior application 不兼容 | restore-to-new-database |
 | 签名、digest、来源版本或当前文件漂移 | 停止；不迁移、不激活 |
 | PostgreSQL major 不是 16 | 本版本不自动升级；停止并另行规划 |
+
+### FPV27 到 FPV28
+
+`0.2.0-dev.fpv27` 的 schema 49 升到 schema 50 前，保存应用、库、配置和信任的同一停写点，并在隔离库验证备份。若必须回到 FPV27，应先恢复相配套的 schema 49 备份。

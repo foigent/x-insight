@@ -7,8 +7,8 @@
   "application_compatibility": {
     "config_schema_max": "xinsight.config.v1",
     "config_schema_min": "xinsight.config.v1",
-    "database_schema_max": "49",
-    "database_schema_min": "49"
+    "database_schema_max": "50",
+    "database_schema_min": "50"
   },
   "config_schema": {
     "current": "xinsight.config.v1",
@@ -16,19 +16,19 @@
     "min": "xinsight.config.v1"
   },
   "database_schema": {
-    "current": "49",
-    "min": "49",
-    "max": "49"
+    "current": "50",
+    "min": "50",
+    "max": "50"
   },
   "evidence_schema_versions": [
     "m0.1"
   ],
   "manual": {
     "language": "en-US",
-    "version": "0.2.0-dev.fpv27/manual-r1"
+    "version": "0.2.0-dev.fpv28/manual-r1"
   },
   "product_name": "x-insight",
-  "product_version": "0.2.0-dev.fpv27",
+  "product_version": "0.2.0-dev.fpv28",
   "receipt_schema_versions": [
     "xinsight.import-receipt.v1",
     "foigent.operational-receipt.v2",
@@ -38,8 +38,8 @@
   "release_channel": "release_candidate",
   "schema_contract": {
     "schema_version": "xinsight.schema-contract.v2",
-    "semantic_sha256": "sha256:775610249b2cb3d285e955137ff6b8844b3cfff9bed6288674fc63184962dca5",
-    "migration_set_sha256": "sha256:d1826aacf907727ed95a8b8145ac3116e4904570baa1e2f28296652a405cd490"
+    "semantic_sha256": "sha256:7156ef35d0e87ccdf6d0d8ae10c89708f7c7166f737abf20c04f2a28a966e0c3",
+    "migration_set_sha256": "sha256:88e56c69b5c4055fe9f0a2ba0611df747544e8c059131b459cb2d54a24124de9"
   },
   "rollback": {
     "application_rollback_compatible": false,
@@ -73,7 +73,8 @@
     "0.2.0-dev.fpv22",
     "0.2.0-dev.fpv23",
     "0.2.0-dev.fpv24",
-    "0.2.0-dev.fpv25"
+    "0.2.0-dev.fpv25",
+    "0.2.0-dev.fpv27"
   ],
   "trust_reference": "/etc/x-insight/trusted-release-keys.json"
 }

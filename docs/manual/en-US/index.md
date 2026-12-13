@@ -6,25 +6,29 @@ X-Insight (XI) can be used independently for supported imports, reported work ac
 
 ## Version and support
 
-Product `0.2.0-dev.fpv27`; manual `0.2.0-dev.fpv27/manual-r1`.
+Product `0.2.0-dev.fpv28`; manual `0.2.0-dev.fpv28/manual-r1`.
 
 | Item | Current contract |
 | --- | --- |
-| Database schema | 49 |
+| Database schema | 50 |
 | Database | Dedicated PostgreSQL 16, loopback only |
 | Application | Linux amd64; systemd for managed installations |
 | Installer runtime host prerequisite | Ubuntu 22.04 or 24.04 amd64 with systemd; exact artifact/topology qualification is separate |
-| Previously documented isolated validation profile | Ubuntu 24.04 guest with native PostgreSQL; not current schema 49 Target acceptance |
-| Pending native-host artifact qualification | Ubuntu 22.04 with a dedicated pinned PostgreSQL 16 container, and Ubuntu 24.04 with native PostgreSQL 16; schema 49 fresh install pending on both profiles, with FPV22 through FPV25 delta reconstruction and upgrade pending on Ubuntu 22.04 with container PostgreSQL 16 |
+| Previously documented isolated validation profile | Ubuntu 24.04 guest with native PostgreSQL; not current schema 50 Target acceptance |
+| Pending native-host artifact qualification | Ubuntu 22.04 with a dedicated pinned PostgreSQL 16 container, and Ubuntu 24.04 with native PostgreSQL 16; schema 50 fresh install pending on both profiles, with FPV22 through FPV25 and FPV27 delta reconstruction and upgrade pending on Ubuntu 22.04 with container PostgreSQL 16 |
 | Configuration | `xinsight.config.v1` |
 | APIs | `xinsight.investigation.v1`, `xinsight.access.v1`, `xinsight.accounts.v1` |
 | Default language | English; Simplified Chinese is available in the language control |
 
 This is a development candidate, not a public stable release or a production acceptance claim. The repository also retains an Ubuntu 22.04 CI installation lane and a frozen rc.13 profile. Their results and artifacts are distinct. Use the exact profile, signed artifact, trust authority, and host qualification for the intended installation; do not apply historical instructions to another profile.
 
-Provision the documented system dependencies and a dedicated loopback PostgreSQL 16 database before installation. The supplied Compose profile uses a pinned PostgreSQL container; the application still runs natively under systemd. A fresh install requires an empty database and unused XI application paths and unit names. If XI is already installed, use its supported upgrade path or first back up and retire its exact application objects under your maintenance and recovery procedure. A data reset, test-root mapping or deletion of only install-state metadata is not a fresh installation. Preserve shared services and databases. Schema 49 fresh-install qualification is pending on Ubuntu 22.04 with container PostgreSQL 16 and Ubuntu 24.04 with native PostgreSQL 16. Delta reconstruction and upgrade from the published FPV22 through FPV25 require their own qualification on Ubuntu 22.04 with container PostgreSQL 16.
+Provision the documented system dependencies and a dedicated loopback PostgreSQL 16 database before installation. The supplied Compose profile uses a pinned PostgreSQL container; the application still runs natively under systemd. A fresh install requires an empty database and unused XI application paths and unit names. If XI is already installed, use its supported upgrade path or first back up and retire its exact application objects under your maintenance and recovery procedure. A data reset, test-root mapping or deletion of only install-state metadata is not a fresh installation. Preserve shared services and databases. Schema 50 fresh-install qualification is pending on Ubuntu 22.04 with container PostgreSQL 16 and Ubuntu 24.04 with native PostgreSQL 16. Delta reconstruction and upgrade from the published FPV22 through FPV25 and FPV27 require their own qualification on Ubuntu 22.04 with container PostgreSQL 16.
 
-The configured upgrade-source list is `0.2.0-dev.b2`, `0.2.0-dev.d1`, `0.2.0-dev.d2`, `0.2.0-dev.fpv1`, `0.2.0-dev.fpv2`, `0.2.0-dev.fpv3`, `0.2.0-dev.fpv4`, `0.2.0-dev.fpv5`, `0.2.0-dev.fpv11`, `0.2.0-dev.fpv12`, `0.2.0-dev.fpv13`, `0.2.0-dev.fpv14`, `0.2.0-dev.fpv15`, `0.2.0-dev.fpv16`, `0.2.0-dev.fpv17`, `0.2.0-dev.fpv18`, `0.2.0-dev.fpv19`, `0.2.0-dev.fpv20`, `0.2.0-dev.fpv21`, `0.2.0-dev.fpv22`, `0.2.0-dev.fpv23`, `0.2.0-dev.fpv24`, and `0.2.0-dev.fpv25`. Inclusion is a preflight compatibility declaration, not evidence that every source-to-target installation has passed. Verify the actual predecessor and candidate separately. FPV26 expects database schema 49 and disables application rollback. Plan recovery around the verified backup and the approved restore procedure.
+The configured upgrade-source list is `0.2.0-dev.b2`, `0.2.0-dev.d1`, `0.2.0-dev.d2`, `0.2.0-dev.fpv1`, `0.2.0-dev.fpv2`, `0.2.0-dev.fpv3`, `0.2.0-dev.fpv4`, `0.2.0-dev.fpv5`, `0.2.0-dev.fpv11`, `0.2.0-dev.fpv12`, `0.2.0-dev.fpv13`, `0.2.0-dev.fpv14`, `0.2.0-dev.fpv15`, `0.2.0-dev.fpv16`, `0.2.0-dev.fpv17`, `0.2.0-dev.fpv18`, `0.2.0-dev.fpv19`, `0.2.0-dev.fpv20`, `0.2.0-dev.fpv21`, `0.2.0-dev.fpv22`, `0.2.0-dev.fpv23`, `0.2.0-dev.fpv24`, and `0.2.0-dev.fpv25`, plus `0.2.0-dev.fpv27`. Inclusion is a preflight compatibility declaration, not evidence that every source-to-target installation has passed. Verify the actual predecessor and candidate separately. FPV28 expects database schema 50 and disables application rollback. Plan recovery around the verified backup and the approved restore procedure.
+
+For an FPV27 upgrade, first verify the exact signed predecessor and restore a pre-upgrade backup in an isolated database. Keep the configuration and trust with that backup. Use the verified target controller for migration 49 → 50. If recovery requires FPV27, restore the paired schema 49 backup rather than starting its binary on schema 50.
+
+For an authorized UniRouter source, Completed V1 remains the text settlement feed. Register Runtime and Media Charge explicitly for the same source project. A Runtime detail exposes media usage and customer settlement to readers with details, source-runtime and source-cost grants when the source, project, request, job and terminal time match. A reported zero is visible as zero. An omitted unit or pending amount stays unknown. The displayed customer charge uses yuan to two decimal places, with positive amounts below one fen labeled separately. Source metadata keeps the original precision and settlement reference. Media content has its own access path in UniRouter.
 
 ## Build and try locally
 
@@ -58,8 +62,8 @@ Managed installation needs an explicitly selected, qualified host, a dedicated e
 After independently checking the bootstrap verifier and trust authority, verify and extract into a new directory:
 
 ```text
-xinsight-release verify --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv27
-xinsight-release extract --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --destination /approved/staging/candidate --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv27
+xinsight-release verify --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv28
+xinsight-release extract --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --destination /approved/staging/candidate --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv28
 sudo /approved/staging/candidate/bin/xinsightctl version --json
 ```
 

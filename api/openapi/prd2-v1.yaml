@@ -7626,7 +7626,7 @@ components:
         source_instance: {type: string}
         org_id: {type: string}
         project_id: {type: string}
-        profile: {type: string, enum: [unirouter.runtime-observation.v1, unirouter.attempt-observation.v1, unirouter.capability-snapshot.v1, unirouter.policy-observation.v1, unirouter.destination-observation.v1]}
+        profile: {type: string, enum: [unirouter.runtime-observation.v1, unirouter.attempt-observation.v1, unirouter.capability-snapshot.v1, unirouter.policy-observation.v1, unirouter.destination-observation.v1, unirouter.media-charge.v1]}
         state: {type: string, enum: [paused, active, revoked]}
         scope_generation: {type: string}
         received_watermark: {type: string, maxLength: 8192}
@@ -7668,8 +7668,10 @@ components:
         envelope_hash: {$ref: '#/components/schemas/SHA256Ref'}
         chain_state: {type: string, enum: [complete, missing_predecessor]}
         document:
-          $ref: '../../internal/sourcefacts/contract/observations/source-observation.schema.json'
-          description: One explicitly authorized B profile. Context and route cross-profile references are omitted pending their separate authorized association.
+          oneOf:
+            - $ref: '../../internal/sourcefacts/contract/observations/source-observation.schema.json'
+            - $ref: '../../internal/sourcefacts/contract/observations/media-charge.schema.json'
+          description: One explicitly authorized observation. Media charge metadata requires the exact terminal media association and concurrent project details, source runtime and source cost authorization. Context and route cross-profile references are omitted.
     RuntimeObservations:
       type: object
       additionalProperties: false

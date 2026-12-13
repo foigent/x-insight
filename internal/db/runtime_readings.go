@@ -21,6 +21,9 @@ const runtimeProfileGrantSQL = `((d.profile='unirouter.runtime-observation.v1' A
  OR (d.profile='unirouter.policy-observation.v1' AND g.allow_source_policy)
  OR (d.profile='unirouter.destination-observation.v1' AND g.allow_source_destination))`
 
+const runtimeMediaGrantSQL = `(d.profile='unirouter.media-charge.v1'
+ AND g.allow_details AND g.allow_source_runtime AND g.allow_source_cost)`
+
 // The existing I-01 join verifies source instance, org, project and request.
 // A cost-project constraint is satisfied only by that actual economic anchor;
 // an unpriced request remains available to an authorized source-project reader.
@@ -28,7 +31,10 @@ const runtimeVisibleSQL = `WITH RECURSIVE latest AS (
  SELECT DISTINCT ON(d.source_system_id,d.source_fact_id)
  d.source_system_id,d.source_fact_id,d.event_id,d.revision,d.previous_hash,
  d.source_instance,d.org_id,d.project_id,d.request_id,d.occurred_at,
- d.profile,d.subject_kind,d.observation_kind FROM source_observation_documents d
+ d.profile,d.subject_kind,d.subject_id,d.observation_kind,
+ CASE WHEN d.observation_kind='media_terminal' THEN d.source_json#>>'{runtime,provider}' END provider_state,
+ CASE WHEN d.profile='unirouter.media-charge.v1' THEN d.source_json#>>'{media_charge,terminal_status}' END media_terminal_status
+ FROM source_observation_documents d
  LEFT JOIN workbench_economic_facts f ON ` + sourceEconomicJoinSQL + `
  WHERE d.received_at<=$5
  AND (cardinality($6::text[])=0 OR d.source_system_id::text=ANY($6::text[]))
@@ -37,16 +43,29 @@ const runtimeVisibleSQL = `WITH RECURSIVE latest AS (
  AND EXISTS(SELECT 1 FROM workbench_access_grants g WHERE g.subject_id=$2 AND g.active
  AND (cardinality($8::text[])=0 OR (g.allow_summary AND g.allow_details)) AND g.source_system_id=d.source_system_id
  AND (g.source_project_ref IS NULL OR g.source_project_ref='project-'||d.project_id)
- AND (g.cost_project_ref IS NULL OR g.cost_project_ref=f.cost_project_ref) AND ` + runtimeProfileGrantSQL + `)
+ AND (g.cost_project_ref IS NULL OR g.cost_project_ref=f.cost_project_ref)
+ AND (` + runtimeProfileGrantSQL + ` OR ` + runtimeMediaGrantSQL + `))
  ORDER BY d.source_system_id,d.source_fact_id,d.revision DESC
 ), lineage AS (
  SELECT source_system_id,source_fact_id,event_id root_event,revision,previous_hash FROM latest
  UNION ALL SELECT d.source_system_id,d.source_fact_id,l.root_event,d.revision,d.previous_hash
  FROM lineage l JOIN source_observation_documents d ON d.source_system_id=l.source_system_id
  AND d.source_fact_id=l.source_fact_id AND d.revision=l.revision-1 AND d.source_hash=l.previous_hash AND d.received_at<=$5
-), visible AS (
+), with_lineage AS (
  SELECT d.*,CASE WHEN EXISTS(SELECT 1 FROM lineage l WHERE l.source_system_id=d.source_system_id
  AND l.root_event=d.event_id AND l.revision=1) THEN 'complete' ELSE 'missing_predecessor' END chain_state FROM latest d
+), visible AS (
+ SELECT d.* FROM with_lineage d
+ WHERE d.profile<>'unirouter.media-charge.v1' OR (d.chain_state='complete' AND EXISTS (
+   SELECT 1 FROM with_lineage terminal
+   WHERE terminal.profile='unirouter.runtime-observation.v1' AND terminal.observation_kind='media_terminal'
+   AND terminal.chain_state='complete' AND terminal.subject_kind='media_job'
+   AND ROW(terminal.source_system_id,terminal.source_instance,terminal.org_id,terminal.project_id,terminal.request_id,terminal.subject_id)
+       = ROW(d.source_system_id,d.source_instance,d.org_id,d.project_id,d.request_id,d.subject_id)
+   AND terminal.occurred_at=d.occurred_at
+   AND terminal.provider_state=CASE d.media_terminal_status
+       WHEN 'succeeded' THEN 'accepted' WHEN 'not_started' THEN 'not_started' ELSE 'unknown' END
+ ))
 ), grouped AS (
  SELECT source_system_id,source_instance,org_id,project_id,request_id,
  min(occurred_at) FILTER(WHERE profile='unirouter.runtime-observation.v1' AND subject_kind='request'
@@ -183,7 +202,7 @@ func (s *WorkspaceStore) CreateRuntimeReading(ctx context.Context, subject strin
  AND (cardinality($3::text[])=0 OR 'project-'||d.project_id=ANY($3::text[])) AND cardinality($4::text[])=0
  AND EXISTS(SELECT 1 FROM workbench_access_grants g WHERE g.subject_id=$1 AND g.active AND g.allow_coverage
  AND g.source_system_id=d.source_system_id AND (g.source_project_ref IS NULL OR g.source_project_ref='project-'||d.project_id)
- AND g.cost_project_ref IS NULL AND `+runtimeProfileGrantSQL+`) ORDER BY 1,2,3,4,5`, subject, pgTextArray(request.Filters.SourceIDs), pgTextArray(request.Filters.SourceProjects), pgTextArray(request.Filters.CostProjects))
+ AND g.cost_project_ref IS NULL AND (`+runtimeProfileGrantSQL+` OR `+runtimeMediaGrantSQL+`)) ORDER BY 1,2,3,4,5`, subject, pgTextArray(request.Filters.SourceIDs), pgTextArray(request.Filters.SourceProjects), pgTextArray(request.Filters.CostProjects))
 	if err != nil {
 		return workbench.RuntimeReading{}, err
 	}
@@ -418,7 +437,16 @@ func (s *WorkspaceStore) GetRuntimeObservations(ctx context.Context, subject, id
 	rows, err := s.db.QueryContext(ctx, `SELECT m.request_ref,m.source_system_id::text,d.source_hash,d.envelope_hash,m.chain_state,d.source_bytes
  FROM runtime_reading_members m JOIN source_observation_documents d USING(source_system_id,event_id)
  WHERE m.reading_id=$1 AND ($2='' OR m.request_ref=$2) AND ($3='' OR d.profile=$3)
- ORDER BY m.source_system_id,m.event_id LIMIT $4 OFFSET $5`, id, requestRef, profile, limit+1, offset)
+ AND (d.profile<>'unirouter.media-charge.v1' OR EXISTS(
+   SELECT 1 FROM workbench_access_grants g WHERE g.subject_id=$6 AND g.active
+   AND g.source_system_id=d.source_system_id
+   AND (g.source_project_ref IS NULL OR g.source_project_ref='project-'||d.project_id)
+   AND (g.cost_project_ref IS NULL OR EXISTS (
+     SELECT 1 FROM workbench_economic_facts f WHERE `+sourceEconomicJoinSQL+` AND f.cost_project_ref=g.cost_project_ref
+   ))
+   AND `+runtimeMediaGrantSQL+`
+ ))
+ ORDER BY m.source_system_id,m.event_id LIMIT $4 OFFSET $5`, id, requestRef, profile, limit+1, offset, subject)
 	if err != nil {
 		return result, err
 	}

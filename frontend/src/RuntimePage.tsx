@@ -12,7 +12,7 @@ import "./runtime.css";
 import { ViewTabs } from "./DetailViewTabs";
 import type { ExecutionView } from "./executionReading";
 import { SourceFactCard } from "./SourceFactsPanel";
-import { formatCompactDateTime } from "./format";
+import { formatCompactDateTime, parseDecimalInteger } from "./format";
 import { canRetryRead, ReadingCursorError, readingUnavailable, rejectsPageCursor, subscribeReadInvalidation } from "./readFailures";
 import { readingDeadline, restoredReadingDeadline, useReadingExpiry } from "./readingExpiry";
 
@@ -418,8 +418,9 @@ export function ObservationCard({ observation: o, timezone }: { observation: Run
   const d = o.document;
   const kind = d.capability ? t("m2201") : d.attempt ? t("m2202") : d.policy ? t("m2203") : d.destination ? t("m2204") : t("m2205");
   return <article className="runtime-observation"><header><h3 title={d.subject_id}>{kind} · {compactIdentifier(d.subject_id)}</h3><span>{time(d.occurred_at, timezone)}</span></header>
-    <p>{tx("m1670", { value0: observationNames[d.observation_kind] ?? t("m2206"), value1: d.revision })}</p>
+    <p>{tx("m1670", { value0: d.media_charge ? t("runtime.media.charge") : observationNames[d.observation_kind] ?? t("m2206"), value1: d.revision })}</p>
     {o.chain_state !== "complete" ? <p>{tx("m2207")}</p> : <>
+      {d.media_charge ? <MediaChargeFields charge={d.media_charge} /> : null}
       {d.runtime ? <Fields rows={[[t("m0079"),operationName(d.runtime.operation)],[t("m2208"),readableState(d.runtime.stream_mode)],[t("m2209"),readableState(d.runtime.admission)],[t("m0352"),readableState(d.runtime.provider)],[t("m2210"),readableState(d.runtime.local_delivery)],[t("m2211"),readableState(d.runtime.financial)],[t("m2212"),readableState(d.runtime.context_done_reason)]]}/> : null}
       {d.attempt ? <><Fields rows={[[t("m0079"),operationName(d.attempt.operation)],[t("m2213"),`${d.attempt.route_sequence ?? t("m0193")} / ${d.attempt.route_total ?? t("m0193")}`],[t("m0352"),readableState(d.attempt.provider)],[t("m2214"),d.attempt.http_status],[t("m2215"),d.attempt.retry_authorized?t("m1699"):t("m1700")],[t("m2210"),readableState(d.attempt.local_delivery)],[t("m2211"),readableState(d.attempt.financial)]]}/><p>{tx("m2216")}</p></> : null}
       {d.capability ? <Fields rows={[[t("m1983"),d.capability.model_ref],[t("m1984"),d.capability.provider],[t("m0079"),operationName(d.capability.operation)],[t("m2217"),readableState(d.capability.evidence_state)],[t("m1985"),d.capability.required_capabilities.length?t("m2218", { value0: d.capability.required_capabilities.length }) : t("m2219")]]}/> : null}
@@ -437,6 +438,49 @@ export function ObservationCard({ observation: o, timezone }: { observation: Run
     </>}
     <details><summary>{tx("m2256")}</summary><Identifier value={d.subject_id} label={t("m2257")} /><Fields rows={[[t("m2258"), d.source_instance], [t("m2259"), o.source_system_id], [t("m2260"), `${d.org_id} / ${d.project_id}`], [t("m2261"), d.source_fact_id], [t("m2262"), d.event_id], [t("m2263"), o.source_hash], [t("m2264"), o.envelope_hash], [t("m0574"), time(d.recorded_at, timezone)], [t("m2265"), d.correction_reason]]} /></details>
   </article>;
+}
+
+const mediaUsageLabels = localizedLabels({}, {
+  input_tokens: "runtime.media.inputTokens",
+  output_tokens: "runtime.media.outputTokens",
+  input_text_tokens: "runtime.media.inputTextTokens",
+  input_audio_tokens: "runtime.media.inputAudioTokens",
+  input_image_tokens: "runtime.media.inputImageTokens",
+  output_image_tokens: "runtime.media.outputImageTokens",
+  input_images: "runtime.media.inputImages",
+  output_images: "runtime.media.outputImages",
+  input_video_milliseconds: "runtime.media.inputVideoMilliseconds",
+  output_video_milliseconds: "runtime.media.outputVideoMilliseconds",
+  recognized_pages: "runtime.media.recognizedPages",
+  input_audio_milliseconds: "runtime.media.inputAudioMilliseconds",
+  input_billable_characters: "runtime.media.inputBillableCharacters",
+});
+
+function formatMediaCustomerCharge(amountMicros: string) {
+  const micros = parseDecimalInteger(amountMicros);
+  if (micros === undefined || micros < 0n) return t("m0193");
+  if (micros > 0n && micros < 10_000n) return t("runtime.media.amountBelowCent");
+  const cents = (micros + 5_000n) / 10_000n;
+  return `¥${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
+}
+
+function MediaChargeFields({ charge }: { charge: Runtime.MediaCharge }) {
+  const amountState = {
+    pricing_pending_media_rate_card: t("runtime.media.pricingPending"),
+    not_eligible: t("runtime.media.notEligible"),
+    charged: t("runtime.media.charged"),
+  }[charge.amount_state];
+  const amount = charge.customer_charge;
+  return <>
+    <Fields rows={[[t("runtime.media.terminal"), charge.terminal_status], [t("runtime.media.amountState"), amountState],
+      [t("runtime.media.actualAmount"), amount ? formatMediaCustomerCharge(amount.amount_micros) : t("m0193")]]} />
+    {charge.units.length === 0 ? <p>{t("runtime.media.unitsUnknown")}</p> : <div className="runtime-table-scroll">
+      <table>
+        <thead><tr><th scope="col">{t("runtime.media.unit")}</th><th scope="col">{t("runtime.media.quantity")}</th><th scope="col">{t("runtime.media.authority")}</th></tr></thead>
+        <tbody>{charge.units.map(unit => <tr key={unit.class}><th scope="row">{mediaUsageLabels[unit.class]} <code>{unit.class}</code></th><td>{unit.quantity}</td><td>{t("runtime.media.providerReported")}</td></tr>)}</tbody>
+      </table>
+    </div>}
+  </>;
 }
 
 function CurrentPanel({ filters, timezone }: { filters: Runtime.ReadingRequest["filters"]; timezone: string }) {

@@ -52,6 +52,19 @@ export interface MeasurementGroup {
 }
 export interface Measurements extends Page<MeasurementGroup> { eligibility_version: string; interpretation_revision: string }
 interface ProfileReference { id: string; version: string; sha256?: string }
+export type MediaUsageClass = "input_tokens" | "output_tokens" | "input_text_tokens" | "input_audio_tokens" | "input_image_tokens" | "output_image_tokens"
+  | "input_images" | "output_images" | "input_video_milliseconds" | "output_video_milliseconds"
+  | "recognized_pages" | "input_audio_milliseconds" | "input_billable_characters";
+
+export interface MediaCharge {
+  job_id: string;
+  charge_fact_id?: string;
+  terminal_status: string;
+  meter_profile?: string;
+  amount_state: "pricing_pending_media_rate_card" | "not_eligible" | "charged";
+  units: { class: MediaUsageClass; quantity: string; authority: string; finality: string; charge_state: string }[];
+  customer_charge?: { amount_micros: string; currency: string; amount_scale: number; settlement_ref: string };
+}
 export interface ObservationDocument {
   schema_version: string; source_instance: string; org_id: string; project_id: string; request_id: string;
   profile: string; subject_kind: string; subject_id: string; observation_kind: string; source_fact_id: string; revision: string; event_id: string;
@@ -69,6 +82,7 @@ export interface ObservationDocument {
   policy?: { detector_outcomes: string[]; stage_decisions: string[]; policy_ref: string; policy_version: string; detector_ref: string; detector_version: string; stage: string; mode: string; configured_action: string; outcome: string; failure_mode: string; degraded: boolean; mandatory: boolean; effects: string[]; evidence_state: string };
   destination?: { provider: string; origin: string; region?: string; region_source: string; dispatch: string; policy_evidence: string; input_binding_state: string; input_binding_ref?: string };
   measurement?: { kind: string; version: string; value?: string; unit: string; state: string; start_boundary: string; end_boundary: string; resolution: string; source: string; evidence_ref?: string };
+  media_charge?: MediaCharge;
 }
 export interface Observation {
   representation: "authorized_projection"; request_ref: string; source_system_id: string; source_hash: string; envelope_hash: string; chain_state: string; document: ObservationDocument;

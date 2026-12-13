@@ -65,7 +65,16 @@ func TestWorkbenchMembershipReplaysAcrossUpgradeAndLateCommit(t *testing.T) {
 	if err != nil || legacy.Coverage.KnownItems != 1 {
 		t.Fatalf("legacy reading: %+v err=%v", legacy, err)
 	}
-	if applied, err := RunMigrations(ctx, dsn, migrations); err != nil || applied != 1 {
+	// This test exercises only the schema48-to-49 change, even after later releases.
+	nextMigration := migration + ".up.sql"
+	payload, err := os.ReadFile(filepath.Join(migrations, nextMigration))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(predecessor, nextMigration), payload, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if applied, err := RunMigrations(ctx, dsn, predecessor); err != nil || applied != 1 {
 		t.Fatalf("migration applied=%d err=%v", applied, err)
 	}
 	down, err := os.ReadFile(filepath.Join(migrations, migration+".down.sql"))

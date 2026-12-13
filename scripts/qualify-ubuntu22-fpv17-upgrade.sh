@@ -14,6 +14,7 @@ test ! -e "$QUAL"
 mkdir -m 0700 "$QUAL"
 umask 077
 STAGE=preflight
+VERIFY_CHECK=""
 RESTORE_WORKERS=0
 qualification_exit() {
   rc=$?
@@ -22,12 +23,21 @@ qualification_exit() {
     sudo systemctl start xinsight-feed.service xinsight-source-facts.service >/dev/null 2>&1 || true
   fi
   if [ "$rc" -ne 0 ]; then
-    python3 - "$QUAL/qualification-failure.json" "$STAGE" "$rc" <<'PY'
+    python3 - "$QUAL/qualification-failure.json" "$STAGE" "$rc" "$VERIFY_CHECK" <<'PY'
 import json, pathlib, sys
 path, stage, code = pathlib.Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
 assert stage in {'preflight','check_snapshot','check','upgrade','verify'} and 0 < code < 256
-path.write_text(json.dumps({'schema_version':'xinsight.ci-account-upgrade-failure.v1',
-                            'stage':stage,'exit_code':code},sort_keys=True)+'\n')
+failure={'schema_version':'xinsight.ci-account-upgrade-failure.v1','stage':stage,'exit_code':code}
+if stage=='verify':
+    check=sys.argv[4]
+    assert check in {'snapshot','review_body','active_workers','invariants','account_behavior','final_result'}
+    failure['verify_check']=check
+    marker=path.with_name('verify-assertion-line')
+    if check=='invariants' and marker.is_file():
+        line=marker.read_text().strip()
+        if line.isascii() and line.isdecimal() and 0<int(line)<1000:
+            failure['verify_assertion_line']=int(line)
+path.write_text(json.dumps(failure,sort_keys=True)+'\n')
 PY
   fi
   exit "$rc"
@@ -45,10 +55,10 @@ snapshot() {
     XINSIGHT_CI_DATABASE_PROFILE="${XINSIGHT_CI_DATABASE_PROFILE:-container}" \
     python3 "$ROOT/scripts/ci-fpv17-upgrade-snapshot.py" > "$1"
 }
-SCHEMA47_PRESTATE=0
+MANAGED_ACCOUNT_PRESTATE=0
 INSTALLED_INPUT="$RUNNER_TEMP/xinsight-fpv15-joint-private/installed-input.json"
-if [ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["old_schema"])' "$RUNNER_TEMP/account-upgrade-ci-predecessor.json")" = 47 ]; then
-  SCHEMA47_PRESTATE=1
+if [ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["old_schema"])' "$RUNNER_TEMP/account-upgrade-ci-predecessor.json")" -ge 47 ]; then
+  MANAGED_ACCOUNT_PRESTATE=1
   sudo env GITHUB_ACTIONS=true XINSIGHT_CI_EPHEMERAL_HOST=1 \
     python3 "$ROOT/scripts/ci-fpv21-account-prestate.py" prepare \
       "$INSTALLED_INPUT" "$QUAL/account-prestate.private.json" \
@@ -67,7 +77,7 @@ predecessor=json.loads(pathlib.Path(sys.argv[2]).read_text())
 current=before['status']['install_state']['current']
 assert predecessor['schema_version']=='xinsight.ci-account-upgrade-predecessor.v1'
 assert before['status']['managed'] and before['status'].get('active_journal') is None
-assert (current['product_version'],current['database_schema'],current['commit']) in {('0.2.0-dev.fpv17','45','164582cab0e7f169c265c2494d04920c61af833d'),('0.2.0-dev.fpv20','46','08435e0949dfae0ae65497d2e12ca356f6d820f0'),('0.2.0-dev.fpv21','47','6463d980958fae86d975eecde239b9534ec831a5'),('0.2.0-dev.fpv22','47','bd4503a13a46156f8361e56730abef96cc5628bd'),('0.2.0-dev.fpv23','47','82ca877d023058e48c93975c50171f606f8924f2'),('0.2.0-dev.fpv24','47','fa1e64e1d1259c3b7d631baa7794952b0ae72d93'),('0.2.0-dev.fpv25','47','b77fa1d7cff40a9adafe495d1c4951632819a4d3')}
+assert (current['product_version'],current['database_schema'],current['commit']) in {('0.2.0-dev.fpv17','45','164582cab0e7f169c265c2494d04920c61af833d'),('0.2.0-dev.fpv20','46','08435e0949dfae0ae65497d2e12ca356f6d820f0'),('0.2.0-dev.fpv21','47','6463d980958fae86d975eecde239b9534ec831a5'),('0.2.0-dev.fpv22','47','bd4503a13a46156f8361e56730abef96cc5628bd'),('0.2.0-dev.fpv23','47','82ca877d023058e48c93975c50171f606f8924f2'),('0.2.0-dev.fpv24','47','fa1e64e1d1259c3b7d631baa7794952b0ae72d93'),('0.2.0-dev.fpv25','47','b77fa1d7cff40a9adafe495d1c4951632819a4d3'),('0.2.0-dev.fpv27','49','4d2f53b048f63439fff59f6194946953732ea106')}
 assert (current['product_version'],current['database_schema'],current['commit']) == (predecessor['old_product'],predecessor['old_schema'],predecessor['old_commit'])
 assert before['status']['install_state']['database_schema_current']==current['database_schema']
 assert before['release']==current['release_dir']
@@ -100,16 +110,31 @@ for unit in "${units[@]}"; do
 done
 STAGE=upgrade
 sudo env PATH="$CTL_PATH" "$CTL" upgrade --artifact "$CANDIDATE_ARTIFACT" > "$QUAL/upgrade-receipt-private.json"
+VERIFY_CHECK=snapshot
 STAGE=verify
 snapshot "$QUAL/after-upgrade-private.json"
+VERIFY_CHECK=review_body
 sudo /opt/x-insight/current/bin/xinsightctl review-body-config validate > "$QUAL/review-body-validate-private.json"
+VERIFY_CHECK=active_workers
 for unit in "${units[@]}"; do
   test "$(systemctl is-active "$unit")" = active
   test "$(systemctl show "$unit" --property=InvocationID --value)" != "$(cat "$QUAL/$unit.before-upgrade-invocation")"
 done
+VERIFY_CHECK=invariants
 python3 - "$QUAL/before-private.json" "$QUAL/after-upgrade-private.json" "$QUAL/upgrade-check-private.json" "$QUAL/upgrade-receipt-private.json" "$CANDIDATE_PAYLOAD" > "$QUAL/qualification-base.json" <<'PY'
 import collections, hashlib, json, pathlib, sys
+
+def record_assertion(exception_type, exception, traceback):
+    if exception_type is AssertionError:
+        while traceback.tb_next is not None:
+            traceback=traceback.tb_next
+        if traceback.tb_frame.f_code.co_filename=='<stdin>':
+            marker=pathlib.Path(sys.argv[1]).with_name('verify-assertion-line')
+            marker.write_text(str(traceback.tb_lineno)+'\n')
+    sys.__excepthook__(exception_type,exception,traceback)
+
 before,after,check,receipt=[json.loads(pathlib.Path(p).read_text()) for p in sys.argv[1:5]]
+sys.excepthook=record_assertion
 old=before['status']['install_state']['current']; new=after['status']['install_state']['current']
 assert receipt['kind']=='upgrade' and receipt['status']=='completed'
 assert receipt['before']['commit']==old['commit'] and receipt['after']['commit']==check['target']['commit']
@@ -118,6 +143,7 @@ delta_bases={
     '0.2.0-dev.fpv23': ('fpv23','sha256:4497590a188a6abb90f7e90c1b71d279b7aff4fdde2ec458b48795a19c4feb2d'),
     '0.2.0-dev.fpv24': ('fpv24','sha256:34aa6dd9e9ecff09015fe45c34d22e204bc6ca43c223413f6329bfba9c4aa92c'),
     '0.2.0-dev.fpv25': ('fpv25','sha256:ee028acaa06c1f319bc650926a1641e4dac0ba5c6ab129843edb3c3417bdd081'),
+    '0.2.0-dev.fpv27': ('fpv27','sha256:17a31a42222e2efcd7708563385398978a11442d5452cb5596eb1f24b8f1f2bb'),
 }
 if old['product_version'] in delta_bases:
     basis,digest=delta_bases[old['product_version']]
@@ -129,7 +155,7 @@ if old['product_version'] in delta_bases:
                for c in receipt['checks'])
 assert after['status']['managed'] and after['status'].get('active_journal') is None
 assert new['product_version']==check['target']['product_version'] and new['commit']==check['target']['commit']
-assert new['database_schema']==after['status']['install_state']['database_schema_current']==check['target']['database_schema']=='49'
+assert new['database_schema']==after['status']['install_state']['database_schema_current']==check['target']['database_schema']=='50'
 assert after['status']['install_state']['previous']['commit']==old['commit']
 assert after['release']==new['release_dir']!=before['release']
 assert after['server_invocation']!=before['server_invocation']
@@ -146,18 +172,19 @@ assert all(after['database'][table]==before['database'][table] for table in stab
 old_migrations,new_migrations=before['migration_rows'],after['migration_rows']
 old_count=int(old['database_schema'])
 target_count=int(new['database_schema'])
-assert old_count in (45,46,47) and len(old_migrations)==old_count and len(new_migrations)==target_count
+assert old_count in (45,46,47,49) and len(old_migrations)==old_count and len(new_migrations)==target_count
 assert new_migrations[:old_count]==old_migrations, 'prior ledger rows changed'
 expected_names={46:'000046_add_connector_sync_control',47:'000047_add_local_account_lifecycle',
-                48:'000048_publish_investigation_evidence',49:'000049_replay_workbench_members'}
+                48:'000048_publish_investigation_evidence',49:'000049_replay_workbench_members',
+                50:'000050_add_media_charge_metadata'}
 for version,added in enumerate(new_migrations[old_count:],old_count+1):
     assert added['version']==expected_names[version] and added['dirty'] is False
     expected='sha256:'+hashlib.sha256((pathlib.Path(sys.argv[5])/'migrations'/(expected_names[version]+'.up.sql')).read_bytes()).hexdigest()
     assert added['checksum_sha256']==expected
 assert before['database']['schema_migrations'].split(':',1)[0]==str(old_count)
 assert after['database']['schema_migrations'].split(':',1)[0]==str(target_count)
-assert after['account_inventory']==before['account_inventory' if old_count==47 else 'legacy_account_inventory'], 'native upgrade changed account identities or password hashes'
-if old_count==47:
+assert after['account_inventory']==before['account_inventory' if old_count>=47 else 'legacy_account_inventory'], 'native upgrade changed account identities or password hashes'
+if old_count>=47:
     assert before['account_inventory']!=before['legacy_account_inventory'], 'schema47 prestate did not exercise changed live authority'
     assert before['account_ticket_summary']['total']>0 and before['account_ticket_summary']['pending']>0, 'schema47 prestate has no pending ticket'
     assert after['account_ticket_summary']==before['account_ticket_summary'], 'ticket counts changed'
@@ -165,12 +192,19 @@ if old_count==47:
 assert after['account_boundary']=={'initialized':True,'roles_separated':True,'function_owner':'xinsight_admin'}, 'private account authority ACL differs'
 old_acl,new_acl=before['table_acl_rows'],after['table_acl_rows']
 replaced_members='workbench_reading_members'
-assert all(name in new_acl and (name==replaced_members or new_acl[name]==acl) for name,acl in old_acl.items()), 'prior table ACL changed'
-new_workbench_relations={'evidence_publications','workbench_legacy_reading_members','workbench_replayed_reading_facts'}
-new_sync_relations={'connector_sync_controls','connector_sync_slots','connector_sync_runs'} if old_count==45 else set()
-assert set(new_acl)-set(old_acl)==new_sync_relations|new_workbench_relations
+publication_relations={'evidence_publications','workbench_legacy_reading_members','workbench_replayed_reading_facts'}
 workbench_acl=after['workbench_publication_acl']
-workbench_relations=new_workbench_relations|{replaced_members}
+workbench_relations=publication_relations|{replaced_members}
+if old_count==49:
+    assert workbench_relations<=set(old_acl), 'missing schema49 publication relations in predecessor'
+    assert new_acl==old_acl, 'schema50 changed the schema49 relation set or table ACL'
+    old_workbench_acl=before['workbench_publication_acl']
+    assert workbench_acl['owners']==old_workbench_acl['owners'], 'schema50 changed an existing workbench owner'
+    assert all(sorted(workbench_acl[k])==sorted(old_workbench_acl[k]) for k in ('tables','columns')), 'schema50 changed existing workbench permissions'
+else:
+    assert all(name in new_acl and (name==replaced_members or new_acl[name]==acl) for name,acl in old_acl.items()), 'prior table ACL changed'
+    new_sync_relations={'connector_sync_controls','connector_sync_slots','connector_sync_runs'} if old_count==45 else set()
+    assert set(new_acl)-set(old_acl)==new_sync_relations|publication_relations, 'unexpected older-predecessor ACL additions'
 assert workbench_acl['owners']=={name:'xinsight_admin' for name in workbench_relations}
 workbench_grants=[[table,role,'SELECT',False] for table in workbench_relations
                   for role in ('xinsight_reader','xinsight_workspace','xinsight_importer')]
@@ -179,6 +213,8 @@ assert sorted(workbench_acl['tables'])==sorted(workbench_grants)
 assert sorted(workbench_acl['columns'])==[[col,'xinsight_workspace','UPDATE',False] for col in
                                          ('calculated_total_micros','gateway_total_micros')]
 privileges=after['sync_privileges']
+if old_count==49:
+    assert privileges==before['sync_privileges'], 'schema50 changed existing connector sync permissions'
 tables=('connector_sync_controls','connector_sync_slots','connector_sync_runs')
 assert privileges['owners']=={name:'xinsight_admin' for name in tables}
 expected_tables=[[table,role,'SELECT',False] for table in tables
@@ -223,7 +259,7 @@ print(json.dumps({'schema_version':'xinsight.ci-account-upgrade.v1',
                   'predecessor':old['product_version'],'target':new['product_version'],
                   'database_schema':new['database_schema'],'check_no_side_effects':True,
                   'exact_migration_append_verified':True,'predecessor_ledger_prefix_preserved':True,
-                  'accounts_import_preserved':old_count<47,'existing_managed_accounts_preserved':old_count==47,
+                  'accounts_import_preserved':old_count<47,'existing_managed_accounts_preserved':old_count>=47,
                   'private_account_acl_verified':True,'prior_table_acls_preserved':True,
                   'versioned_workbench_acls_verified':True,
                   'history_cursors_ciphertext_grants_preserved':True,
@@ -231,13 +267,15 @@ print(json.dumps({'schema_version':'xinsight.ci-account-upgrade.v1',
                   'active_workers_restored_by_upgrade':True,
                   'target_commit':new['commit']},sort_keys=True))
 PY
-if [ "$SCHEMA47_PRESTATE" = 1 ]; then
+if [ "$MANAGED_ACCOUNT_PRESTATE" = 1 ]; then
+  VERIFY_CHECK=account_behavior
   sudo env GITHUB_ACTIONS=true XINSIGHT_CI_EPHEMERAL_HOST=1 \
     python3 "$ROOT/scripts/ci-fpv21-account-prestate.py" verify \
       "$INSTALLED_INPUT" "$QUAL/account-prestate.private.json" \
       > "$QUAL/account-prestate-result.json"
 fi
-python3 - "$QUAL" "$SCHEMA47_PRESTATE" <<'PY_FINAL_RESULT'
+VERIFY_CHECK=final_result
+python3 - "$QUAL" "$MANAGED_ACCOUNT_PRESTATE" <<'PY_FINAL_RESULT'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);result=json.loads((root/'qualification-base.json').read_text())
 assert result['state']=='base_checks_verified'
