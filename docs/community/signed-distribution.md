@@ -1,10 +1,10 @@
 # Signed preview: verify and install
 
-The [FPV27 preview](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv27) is the published owner-signed Linux amd64 release, with schema 49 and manual `0.2.0-dev.fpv27/manual-r1`. See the [status matrix](release-readiness.md) for installation, recovery and integration evidence.
+The [FPV28 preview](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28) is the published owner-signed Linux amd64 release, with schema 50 and manual `0.2.0-dev.fpv28/manual-r1`. See the [status matrix](release-readiness.md) for installation, recovery and integration evidence.
 
-Package users start with the [five-step installation route](getting-started.md) and [exact FPV27 record](releases/v0.2.0-dev.fpv27.md). They do not build the source, select a new signing authority, create a release key or run historical qualification fixtures. This page keeps the existing low-level commands and separate maintainer procedure.
+Package users start with the [five-step installation route](getting-started.md) and [exact FPV28 record](releases/v0.2.0-dev.fpv28.md). They do not build the source, select a new signing authority, create a release key or run historical qualification fixtures. This page keeps the existing low-level commands and separate maintainer procedure.
 
-Use the [fixed FPV27 authority](https://github.com/foigent/x-insight/blob/c93d5d97c80d8b24d9cf6a7f95f1303211626263/docs/community/release-authority.json) linked from the [FPV27 release page](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv27). Check the package, release verifier and public trust hashes against that record. The product source is `4d2f53b048f63439fff59f6194946953732ea106`. The [FPV25 record](releases/v0.2.0-dev.fpv25.md) and earlier previews retain their own evidence.
+Use the fixed public-key authority linked from the [FPV28 release page](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28). Check the package, release verifier and public trust hashes against that record. The product source is `1898b06751c5042cc598f4d4c94fdc20861e7522`. The [FPV27 record](releases/v0.2.0-dev.fpv27.md) retains its original trust, upgrades and host evidence.
 
 ## Consumer: verify, extract, check, then install
 
@@ -13,11 +13,11 @@ store. Check their actual hashes and key identity against the authority record
 before executing the verifier. The consumer uses the standalone CLI and does
 not need the source checkout, Go, Node.js or npm to perform these steps.
 
-The following commands use the exact FPV27 product commit. The examples place the downloaded verifier at `/approved/xinsight-release` and its verified public trust file at `/approved/public-trust.json`. Prepare the installed trust file separately as described in the installation manual before running the controller.
+The following commands use the exact FPV28 product commit. The examples place the downloaded verifier at `/approved/xinsight-release` and its verified public trust file at `/approved/public-trust.json`. Prepare the installed trust file separately as described in the installation manual before running the controller.
 
 ```text
-/approved/xinsight-release verify --artifact /approved/candidate.tar.gz --trust-store /approved/public-trust.json --expected-commit 4d2f53b048f63439fff59f6194946953732ea106 --expected-version 0.2.0-dev.fpv27
-/approved/xinsight-release extract --artifact /approved/candidate.tar.gz --trust-store /approved/public-trust.json --destination /approved/new-staging --expected-commit 4d2f53b048f63439fff59f6194946953732ea106 --expected-version 0.2.0-dev.fpv27
+/approved/xinsight-release verify --artifact /approved/candidate.tar.gz --trust-store /approved/public-trust.json --expected-commit 1898b06751c5042cc598f4d4c94fdc20861e7522 --expected-version 0.2.0-dev.fpv28
+/approved/xinsight-release extract --artifact /approved/candidate.tar.gz --trust-store /approved/public-trust.json --destination /approved/new-staging --expected-commit 1898b06751c5042cc598f4d4c94fdc20861e7522 --expected-version 0.2.0-dev.fpv28
 sudo /approved/new-staging/bin/xinsightctl version --json
 ```
 
@@ -25,13 +25,13 @@ Verification rejects invalid/untrusted or revoked keys, a manifest timestamp
 outside the key's declared validity, and wrong commit/version/target. Extraction verifies again and creates a new
 absolute destination. Preserve the returned version/commit/manual identities.
 
-Follow the release-matched [installation and access manual](https://github.com/foigent/x-insight/blob/4d2f53b048f63439fff59f6194946953732ea106/docs/manual/en-US/index.md#install-and-establish-access)
-([中文](https://github.com/foigent/x-insight/blob/4d2f53b048f63439fff59f6194946953732ea106/docs/manual/zh-CN/current.md#安装与账户)). The managed controller supports
+Follow the release-matched [installation and access manual](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/index.md#install-and-establish-access)
+([中文](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/zh-CN/current.md#安装与账户)). The managed controller supports
 Ubuntu 22.04/24.04 amd64 with systemd and a dedicated loopback PostgreSQL 16
 database. Its checks require four distinct database roles, protected DSN files,
-an approved service account, local TLS and the exact trust file. A new FPV27
+an approved service account, local TLS and the exact trust file. A new FPV28
 install needs no account file or default password; first-owner activation follows
-installation through the [native private handoff](https://github.com/foigent/x-insight/blob/4d2f53b048f63439fff59f6194946953732ea106/docs/manual/en-US/accounts.md#first-owner-and-existing-installations).
+installation through the [native private handoff](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/accounts.md#first-owner-and-existing-installations).
 The current Ubuntu 24.04 native PostgreSQL profile still requires Docker Compose
 and inspection of the pinned PostgreSQL image; native database provisioning
 does not remove those checks. The disk check requires the manifest's compressed payload artifact size
@@ -48,9 +48,9 @@ On Ubuntu 22.04 or 24.04, provision the documented system dependencies and a
 dedicated loopback PostgreSQL 16 database. The distributed Compose profile uses
 a pinned PostgreSQL container; it does not replace native systemd application
 installation. The matrix separates runtime prerequisites from the previously
-documented Ubuntu 24.04/native-PG validation environment. FPV27 passed eleven
-Linux qualification scenarios with CI test signing and byte-identical reconstruction
-from the exact owner-signed FPV25 archive. The [FPV27 status](release-readiness.md) tracks
+documented Ubuntu 24.04/native-PG validation environment. Find the FPV28
+artifact and Linux qualification in its [release record](releases/v0.2.0-dev.fpv28.md).
+The [status page](release-readiness.md) tracks
 formal-package fresh installation and original-host acceptance separately. The historical
 [FPV25 preview](releases/v0.2.0-dev.fpv25.md), published 2026-11-14 (UTC), records the
 accepted FPV24→FPV25 preserving upgrade on one Ubuntu 22.04/container-PG16 host.
@@ -74,7 +74,7 @@ preserved, and the database then becomes authoritative.
 
 Use UniRouter's own [installation entry](https://github.com/foigent/unirouter/blob/main/docs/community/getting-started.md) and [published release](https://github.com/foigent/unirouter/releases), matching its exact artifact and instructions. Old source observations that signed downloads were pending do not describe the current public channel. Neither XI's compiled CI fixture nor the P3 producer is a substitute for installing UR.
 
-Follow the [normal administrator and first-fact route](getting-started.md#connect-unirouter-and-verify-the-pair), [first-source manual](https://github.com/foigent/x-insight/blob/4d2f53b048f63439fff59f6194946953732ea106/docs/manual/en-US/index.md#connect-the-first-source) and [ordinary-reader grants](https://github.com/foigent/x-insight/blob/4d2f53b048f63439fff59f6194946953732ea106/docs/manual/en-US/index.md#grant-ordinary-users-the-right-scope). Prepare current administrator sessions and UR source/project/model configuration before creating a timed invitation. Confirm exact custody, capture and field scope; keep Auto off for the initial explicit bounded synchronization.
+Follow the [normal administrator and first-fact route](getting-started.md#connect-unirouter-and-verify-the-pair), [first-source manual](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/index.md#connect-the-first-source) and [ordinary-reader grants](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/index.md#grant-ordinary-users-the-right-scope). Prepare current administrator sessions and UR source/project/model configuration before creating a timed invitation. Confirm exact custody, capture and field scope; keep Auto off for the initial explicit bounded synchronization.
 
 For one authorized completed request, retain matching source/request identity and the applicable usage, currency, and cost basis. Have an ordinary authorized XI user find those exact facts. Check foreign-scope denial and revocation within the acceptance scope. Confirm first-fact arrival from a matching record.
 
@@ -84,7 +84,7 @@ In the earlier qualification on 2026-10-27, connection, Runtime, enrollment, and
 
 ## Maintainers: preparing a future release
 
-This procedure is for contributors and release operators preparing later releases. Users of the published FPV27 preview follow the installation route above.
+This procedure is for contributors and release operators preparing later releases. Users of the published FPV28 preview follow the installation route above.
 
 ### Select authority and qualify the exact source
 
@@ -116,6 +116,8 @@ authority record. A trust store or checksum delivered only beside an otherwise
 untrusted package cannot establish that authority. Consumers may instead build
 the verifier from the independently authenticated exact source and pinned
 toolchain. Choosing a checksum is a trust decision, not signature verification.
+
+The FPV28 authority follows the unchanged publisher key and extends that key's end time to the formal manifest time, `2026-12-13T15:56:41Z`. The FPV27 and FPV25 records remain pinned to their own historic authority commits.
 
 The [fixed FPV27 authority](https://github.com/foigent/x-insight/blob/c93d5d97c80d8b24d9cf6a7f95f1303211626263/docs/community/release-authority.json) records the published trust file and owner-approved publisher
 `ed25519:sha256:765f38f8a4a4f38bf7e94aa3236c28f74dccac56431ab3a1d035a880f6086116`.
@@ -178,9 +180,9 @@ profile, or any identity mismatch stops the delta path. Any full download is a
 separately approved use of the exact same complete artifact.
 
 The owner-reviewed delivery record must bind the standalone bootstrap, the public
-trust store and the delta plan’s exact SHA-256. For FPV27, the
-[release record](releases/v0.2.0-dev.fpv27.md#choose-a-download-route) identifies
-the exact cached owner-signed FPV25 basis and the public trust used in staging. The plan uses
+trust store and the delta plan’s exact SHA-256. The
+[FPV28 release record](releases/v0.2.0-dev.fpv28.md#choose-a-download-route) identifies
+the signed FPV27 archive as the only basis for this delta. The plan uses
 `schema_version: xinsight.release-delta.v1`, `codec: zstd-raw-tar-v1`, and
 `target_os: linux`, `target_arch: amd64`. `basis` and `target` each carry the
 exact `commit`, `version`, and `bundle` and `raw_tar` identities. `patch`,
@@ -226,7 +228,7 @@ added to the existing delivery inventory or run directly.
 ### Publish a portable record after approval
 
 For a future publication, the owner must bind the canonical release/download
-channel and authority-record location. For FPV27, pin the authority commit linked on the canonical GitHub release page.
+channel and authority-record location. For FPV28, pin the authority commit linked on the canonical GitHub release page.
 Before any immutable release, bind its exact repository, source commit/tree,
 profile, version/channel, artifact name/size/SHA-256, manifest/payload hashes,
 signing key ID, bootstrap name/size/hash and public trust-store hash. Include
@@ -237,8 +239,8 @@ the accompanying license texts; keep them intact.
 
 Reuse the CLI's `xinsight.release-verify-result.v1` JSON as portable public
 verification metadata: it includes all three package hashes, key ID, version,
-commit and target. For FPV27 the signed manifest and exact source config bind
-schema 49, manual `0.2.0-dev.fpv27/manual-r1`, compatibility and the schema and
+commit and target. For FPV28 the signed manifest and exact source config bind
+schema 50, manual `0.2.0-dev.fpv28/manual-r1`, compatibility and the schema and
 migration digests. Publish the
 independently authenticated bootstrap/trust hashes in the authority record.
 No new release schema or signing framework is needed for this path.
