@@ -76,7 +76,7 @@ func TestFPV17UpgradeRequestSurvivesURSanitizedChildEnvironment(t *testing.T) {
 		t.Fatal("existing lanes must remain unchanged without request", err)
 	}
 	requestPath := filepath.Join(private, "fpv17-upgrade-request.json")
-	for _, schema := range []string{"45", "46", "47", "49"} {
+	for _, schema := range []string{"45", "46", "47", "49", "50"} {
 		request.PredecessorSchema = schema
 		raw, err := json.Marshal(request)
 		if err != nil {
@@ -96,7 +96,7 @@ func TestFPV17UpgradeRequestSurvivesURSanitizedChildEnvironment(t *testing.T) {
 			t.Fatalf("sanitized UR child lost schema%s request: %v: %s", schema, err, output)
 		}
 	}
-	for _, schema := range []string{"", "44", "48", "50"} {
+	for _, schema := range []string{"", "44", "48", "51"} {
 		request.PredecessorSchema = schema
 		raw, err := json.Marshal(request)
 		if err != nil {
@@ -135,6 +135,7 @@ func TestProducedUpgradeRequestReachesDriver(t *testing.T) {
 	for _, predecessor := range []struct{ version, commit, schema string }{
 		{"0.2.0-dev.fpv21", "6463d980958fae86d975eecde239b9534ec831a5", "47"},
 		{"0.2.0-dev.fpv27", "4d2f53b048f63439fff59f6194946953732ea106", "49"},
+		{"0.2.0-dev.fpv28", "1898b06751c5042cc598f4d4c94fdc20861e7522", "50"},
 	} {
 		t.Run(predecessor.version, func(t *testing.T) {
 			testProducedUpgradeRequest(t, predecessor.version, predecessor.commit, predecessor.schema)

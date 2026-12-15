@@ -28,7 +28,8 @@ func validateSourceObservationsRestore(ctx context.Context, q workspaceQueryer) 
    AND tgname='workbench_observation_grant_revision' AND tgenabled='A' AND NOT tgisinternal)
  AND NOT EXISTS(SELECT 1 FROM source_observation_documents d WHERE
    d.source_json IS DISTINCT FROM convert_from(d.source_bytes,'UTF8')::jsonb
-   OR NOT (d.source_json @> jsonb_build_object('schema_version','unirouter.source-observation.v1',
+   OR NOT (d.source_json @> jsonb_build_object('schema_version',
+     CASE WHEN d.profile=$1 THEN $1 ELSE $2 END,
      'source_instance',d.source_instance,'org_id',d.org_id,'project_id',d.project_id,'request_id',d.request_id,
      'profile',d.profile,'subject_kind',d.subject_kind,'subject_id',d.subject_id,'observation_kind',d.observation_kind,
      'source_fact_id',d.source_fact_id,'revision',d.revision::text,'event_id',d.event_id))
@@ -37,7 +38,8 @@ func validateSourceObservationsRestore(ctx context.Context, q workspaceQueryer) 
    OR (d.source_json->>'recorded_at')::timestamptz IS DISTINCT FROM d.recorded_at
    OR d.source_hash IS DISTINCT FROM 'sha256:'||encode(sha256(d.source_bytes),'hex')
    OR EXISTS(SELECT 1 FROM source_observation_documents p WHERE p.source_system_id=d.source_system_id
-     AND p.source_fact_id=d.source_fact_id AND p.revision=d.revision-1 AND p.source_hash<>d.previous_hash))`).Scan(&valid)
+     AND p.source_fact_id=d.source_fact_id AND p.revision=d.revision-1 AND p.source_hash<>d.previous_hash))`,
+		sourcefacts.MediaChargeProfile, sourcefacts.ObservationVersion).Scan(&valid)
 	if err != nil {
 		return err
 	}

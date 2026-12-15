@@ -16,6 +16,7 @@ case "$PREDECESSOR" in
   fpv24) OLD_COMMIT=fa1e64e1d1259c3b7d631baa7794952b0ae72d93 ;;
   fpv25) OLD_COMMIT=b77fa1d7cff40a9adafe495d1c4951632819a4d3 ;;
   fpv27) OLD_COMMIT=4d2f53b048f63439fff59f6194946953732ea106 ;;
+  fpv28) OLD_COMMIT=1898b06751c5042cc598f4d4c94fdc20861e7522 ;;
   *) exit 2 ;;
 esac
 OLD_SOURCE="${RUNNER_TEMP:?}/installed-${PREDECESSOR}-source"
@@ -96,6 +97,15 @@ else
       gh release download v0.2.0-dev.fpv27 --repo foigent/x-insight --dir "$OLD_SIGNED" \
         --pattern "xinsight-v$OLD_VERSION-linux-amd64-$OLD_COMMIT.tar.gz" \
         --pattern "xinsight-release-linux-amd64-$OLD_COMMIT" --pattern trusted-release-keys.json ;;
+    fpv28)
+      OLD_TREE=8130c15e4f715d65cdef0118e4705890c4fc361e
+      OLD_VERSION=0.2.0-dev.fpv28
+      OLD_ARTIFACT_HASH=cbcb8abf8a7bba46828e3c1d40584f93c3db44a846dbbee50ed29cc416b8cb87
+      OLD_BOOTSTRAP_HASH=ad4af2f75f7f05da1e613e2eb50596d4640e78c4400d107253f583f285233ffe
+      OLD_TRUST_HASH=7563c58760d5eb0fec06d5ca91827b80a3efd1fab62d5bb82a7dac3e1ee33644
+      gh release download v0.2.0-dev.fpv28 --repo foigent/x-insight --dir "$OLD_SIGNED" \
+        --pattern "xinsight-v$OLD_VERSION-linux-amd64-$OLD_COMMIT.tar.gz" \
+        --pattern "xinsight-release-linux-amd64-$OLD_COMMIT" --pattern trusted-release-keys.json ;;
     *) exit 2 ;;
   esac
   test "$(git -C "$ROOT" rev-parse "$OLD_COMMIT^{tree}")" = "$OLD_TREE"
@@ -133,7 +143,7 @@ combined=private/'combined-trust.json'
 with combined.open('x') as f: json.dump(dict(schema_version=current['schema_version'],keys=keys),f)
 old_matrix=json.loads((old_payload/'release/compatibility-matrix.json').read_text())
 new_matrix=json.loads((payload/'release/compatibility-matrix.json').read_text())
-assert (old_matrix['product_version'],old_matrix['database_schema']) in {('0.2.0-dev.fpv17','45'),('0.2.0-dev.fpv20','46'),('0.2.0-dev.fpv21','47'),('0.2.0-dev.fpv22','47'),('0.2.0-dev.fpv23','47'),('0.2.0-dev.fpv24','47'),('0.2.0-dev.fpv25','47'),('0.2.0-dev.fpv27','49')}
+assert (old_matrix['product_version'],old_matrix['database_schema']) in {('0.2.0-dev.fpv17','45'),('0.2.0-dev.fpv20','46'),('0.2.0-dev.fpv21','47'),('0.2.0-dev.fpv22','47'),('0.2.0-dev.fpv23','47'),('0.2.0-dev.fpv24','47'),('0.2.0-dev.fpv25','47'),('0.2.0-dev.fpv27','49'),('0.2.0-dev.fpv28','50')}
 assert (new_matrix['product_version'],new_matrix['database_schema'])==(target['product_version'],target['database_schema']['current'])
 assert old_matrix['product_version'] in new_matrix['supported_upgrade_from_versions']
 record=dict(schema_version='xinsight.ci-account-upgrade-predecessor.v1',old_commit=old_commit,old_product=old_matrix['product_version'],old_schema=old_matrix['database_schema'],old_source=str(source),old_artifact=str(old_artifact),old_payload=str(old_payload),

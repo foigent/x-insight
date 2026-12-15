@@ -53,10 +53,10 @@ func (d *driver) collectionIntent(ctx context.Context, preserved bool) error {
 }
 
 func predecessorHasCollectionIntent(schema string) bool {
-	return schema == "46" || schema == "47" || schema == "49"
+	return schema == "46" || schema == "47" || schema == "49" || schema == "50"
 }
 
-// Schema45 has no sync preference API. The supported schemas 46, 47 and 49 already have the owner's exact
+// Schema45 has no sync preference API. The supported schemas 46, 47, 49 and 50 already have the owner's exact
 // choice, which the native upgrade must preserve without another mutation.
 func (d *driver) upgradedCollectionIntent(ctx context.Context, predecessorSchema string) error {
 	if predecessorSchema == "45" {

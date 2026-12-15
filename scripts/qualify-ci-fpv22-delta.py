@@ -26,6 +26,8 @@ PUBLISHED_BASES = {
                        'sha256:ee028acaa06c1f319bc650926a1641e4dac0ba5c6ab129843edb3c3417bdd081'),
     '0.2.0-dev.fpv27': ('4d2f53b048f63439fff59f6194946953732ea106', 22480265,
                        'sha256:17a31a42222e2efcd7708563385398978a11442d5452cb5596eb1f24b8f1f2bb'),
+    '0.2.0-dev.fpv28': ('1898b06751c5042cc598f4d4c94fdc20861e7522', 22496764,
+                       'sha256:cbcb8abf8a7bba46828e3c1d40584f93c3db44a846dbbee50ed29cc416b8cb87'),
 }
 DEVELOPMENT_CONFIG = Path(__file__).resolve().parents[1] / 'release/d-validation-config.json'
 
@@ -96,7 +98,7 @@ def qualify(signed_dir, output, runner, target_commit):
     prestate = json.loads((runner / 'account-upgrade-ci-predecessor.json').read_text())
     basis_version = prestate['old_product']
     basis_commit, basis_size, basis_sha = PUBLISHED_BASES[basis_version]
-    basis_schema = '49' if basis_version == '0.2.0-dev.fpv27' else '47'
+    basis_schema = {'0.2.0-dev.fpv27': '49', '0.2.0-dev.fpv28': '50'}.get(basis_version, '47')
     require((prestate['old_commit'], prestate['old_schema']) == (basis_commit, basis_schema), 'published prestate identity mismatch')
     basis_release = basis_version.removeprefix('0.2.0-dev.')
     basis = Path(prestate['old_artifact'])

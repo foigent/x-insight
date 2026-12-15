@@ -1,3 +1,11 @@
+# FPV29 / schema 50 source candidate
+
+FPV29 restores databases containing valid Media Charge observations. It preserves source data and revision validation, tenant and project grants, and the schema 50 migration ledger. Recovery restores a verified copy to a separate database. Start collection on the recovery destination only after its current authorization has been confirmed.
+
+FPV28 is admitted as an exact signed same-schema upgrade predecessor. The existing FPV27/schema 49 path still migrates to schema 50 with its original backup and recovery checks. Keep the signed release and verified backup paired for each predecessor; an application-only rollback remains disabled.
+
+## Historical source candidates
+
 # FPV28 / schema 50 source candidate
 
 FPV28 admits and validates the authorized Media Charge profile alongside Runtime. Media usage and customer settlement are associated with the same source, project, request, job and terminal time, under the intersection of details, source-runtime and source-cost grants. A reported zero, an unknown amount and a settled customer charge remain distinct. Completed V1 keeps its existing contract.

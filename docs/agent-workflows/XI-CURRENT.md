@@ -4,6 +4,8 @@
 - [当前协作规则](AGENT-PROTOCOL.md)和[维护执行记录](EXECUTION-RECORD.md)
 - [版本及已安装验收](../community/release-readiness.md)
 
+FPV29 的媒体恢复修正和已签前驱检查见[维护记录](EXECUTION-RECORD.md#2026-12-15--fpv29-media-observation-recovery)；已发布版本仍以发行权威为准。
+
 ## 历史本地引用
 
 2026 年 9 月的工作记录中有 119 处引用，指向当时的 `output/` 或内部协作档案。公开仓可复核的是记录正文、保留的代码与配置，以及表中列出的适用范围。原始日志、收据与私有裁定需在当时的档案或执行环境中核对。

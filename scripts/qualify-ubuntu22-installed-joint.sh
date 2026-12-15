@@ -38,7 +38,8 @@ def fixture_account_action(mode, predecessor, prepared):
                     ('82ca877d023058e48c93975c50171f606f8924f2','0.2.0-dev.fpv23','47'),
                     ('fa1e64e1d1259c3b7d631baa7794952b0ae72d93','0.2.0-dev.fpv24','47'),
         ('b77fa1d7cff40a9adafe495d1c4951632819a4d3','0.2.0-dev.fpv25','47'),
-        ('4d2f53b048f63439fff59f6194946953732ea106','0.2.0-dev.fpv27','49')}:
+        ('4d2f53b048f63439fff59f6194946953732ea106','0.2.0-dev.fpv27','49'),
+        ('1898b06751c5042cc598f4d4c94fdc20861e7522','0.2.0-dev.fpv28','50')}:
         if prepared: return 'reuse'
         raise ValueError('schema47_prepared_fixture_required')
     legacy={('164582cab0e7f169c265c2494d04920c61af833d','0.2.0-dev.fpv17','45'),
@@ -447,7 +448,8 @@ if json.loads((root/'installed-input.json').read_text())['mode'] == 'new_install
         ('82ca877d023058e48c93975c50171f606f8924f2','0.2.0-dev.fpv23','47'),
         ('fa1e64e1d1259c3b7d631baa7794952b0ae72d93','0.2.0-dev.fpv24','47'),
         ('b77fa1d7cff40a9adafe495d1c4951632819a4d3','0.2.0-dev.fpv25','47'),
-        ('4d2f53b048f63439fff59f6194946953732ea106','0.2.0-dev.fpv27','49')}
+        ('4d2f53b048f63439fff59f6194946953732ea106','0.2.0-dev.fpv27','49'),
+        ('1898b06751c5042cc598f4d4c94fdc20861e7522','0.2.0-dev.fpv28','50')}
     request={'schema_version':'xinsight.ci-fpv17-installed-upgrade-request.v1',
              'predecessor_schema':predecessor['old_schema'],
              'script':str(xi/'scripts/qualify-ubuntu22-fpv17-upgrade.sh'),
