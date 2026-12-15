@@ -1,7 +1,7 @@
 {
   "schema_version": "xinsight.compatibility-matrix.v1",
-  "product_version": "0.2.0-dev.fpv28",
-  "manual_version": "0.2.0-dev.fpv28/manual-r1",
+  "product_version": "0.2.0-dev.fpv29",
+  "manual_version": "0.2.0-dev.fpv29/manual-r1",
   "release_channel": "release_candidate",
   "database_schema": "50",
   "config_schema": "xinsight.config.v1",
@@ -48,7 +48,8 @@
     "0.2.0-dev.fpv23",
     "0.2.0-dev.fpv24",
     "0.2.0-dev.fpv25",
-    "0.2.0-dev.fpv27"
+    "0.2.0-dev.fpv27",
+    "0.2.0-dev.fpv28"
   ],
   "supported_legacy_sources": [],
   "supported_host": {
@@ -68,7 +69,7 @@
     "first_tool": "xinsight-release",
     "scope": "Retained isolated-validation fields do not establish formal release authority; formal distribution uses the owner-attested public authority and pinned public trust record."
   },
-  "field_qualification": "FPV28 uses schema 50. The native exact-predecessor lane covers published FPV27/schema 49 and existing historical lanes retain their original inputs. CI uses temporary qualification trust. Owner signing and target acceptance are recorded separately.",
+  "field_qualification": "FPV29 uses schema 50. The native Linux lanes use the exact signed FPV28 predecessor for schema 50 to 50 and the exact signed FPV27 predecessor for schema 49 to 50. The other historical lanes retain their original inputs. CI uses temporary qualification trust. Owner signing and target acceptance are recorded separately.",
   "qualification_environments": {
     "previously_documented_isolated_profile": {
       "os": "Ubuntu 24.04 isolated XI validation guest",
@@ -82,12 +83,12 @@
       "architecture": "amd64",
       "service_manager": "systemd",
       "database_topology": "dedicated PostgreSQL16 container using the distributed pinned Compose profile",
-      "acceptance": "Qualify schema 50 installs and the exact published FPV27 transition using the native Linux CI lanes."
+      "acceptance": "Qualify schema 50 installs and both exact published predecessors using the native Linux CI lanes: FPV28 (schema 50 to 50) and FPV27 (schema 49 to 50)."
     }
   },
   "formal_release_authority": {
     "record": "docs/community/release-authority.json",
     "public_trust": "docs/community/trusted-release-keys.json",
-    "artifact_status": "FPV28 source candidate. The signed FPV27 predecessor retains its separate release authority."
+    "artifact_status": "FPV29 source candidate. The signed FPV28 and FPV27 predecessors retain their own release authority."
   }
 }

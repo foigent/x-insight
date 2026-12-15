@@ -93,7 +93,7 @@ func TestInstalledCollectionIntentIsAnExplicitBoundedOwnerChoice(t *testing.T) {
 func TestInstalledUpgradePreservesExactPredecessorCollectionIntent(t *testing.T) {
 	const id = "xci_4646464646464646464646"
 	const request = "46464646-4646-4646-8646-000000000001"
-	for _, predecessor := range []string{"46", "47", "49"} {
+	for _, predecessor := range []string{"46", "47", "49", "50"} {
 		t.Run("schema"+predecessor, func(t *testing.T) {
 			for _, name := range []string{"schema45 migration", "schema45 manual rejected", "existing choice", "changed installation", "changed Auto", "changed revision", "changed request", "changed cadence", "missing cadence", "missing prestate", "unknown schema", "owner denied"} {
 				t.Run(name, func(t *testing.T) {

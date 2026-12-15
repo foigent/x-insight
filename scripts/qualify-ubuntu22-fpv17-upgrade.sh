@@ -77,7 +77,7 @@ predecessor=json.loads(pathlib.Path(sys.argv[2]).read_text())
 current=before['status']['install_state']['current']
 assert predecessor['schema_version']=='xinsight.ci-account-upgrade-predecessor.v1'
 assert before['status']['managed'] and before['status'].get('active_journal') is None
-assert (current['product_version'],current['database_schema'],current['commit']) in {('0.2.0-dev.fpv17','45','164582cab0e7f169c265c2494d04920c61af833d'),('0.2.0-dev.fpv20','46','08435e0949dfae0ae65497d2e12ca356f6d820f0'),('0.2.0-dev.fpv21','47','6463d980958fae86d975eecde239b9534ec831a5'),('0.2.0-dev.fpv22','47','bd4503a13a46156f8361e56730abef96cc5628bd'),('0.2.0-dev.fpv23','47','82ca877d023058e48c93975c50171f606f8924f2'),('0.2.0-dev.fpv24','47','fa1e64e1d1259c3b7d631baa7794952b0ae72d93'),('0.2.0-dev.fpv25','47','b77fa1d7cff40a9adafe495d1c4951632819a4d3'),('0.2.0-dev.fpv27','49','4d2f53b048f63439fff59f6194946953732ea106')}
+assert (current['product_version'],current['database_schema'],current['commit']) in {('0.2.0-dev.fpv17','45','164582cab0e7f169c265c2494d04920c61af833d'),('0.2.0-dev.fpv20','46','08435e0949dfae0ae65497d2e12ca356f6d820f0'),('0.2.0-dev.fpv21','47','6463d980958fae86d975eecde239b9534ec831a5'),('0.2.0-dev.fpv22','47','bd4503a13a46156f8361e56730abef96cc5628bd'),('0.2.0-dev.fpv23','47','82ca877d023058e48c93975c50171f606f8924f2'),('0.2.0-dev.fpv24','47','fa1e64e1d1259c3b7d631baa7794952b0ae72d93'),('0.2.0-dev.fpv25','47','b77fa1d7cff40a9adafe495d1c4951632819a4d3'),('0.2.0-dev.fpv27','49','4d2f53b048f63439fff59f6194946953732ea106'),('0.2.0-dev.fpv28','50','1898b06751c5042cc598f4d4c94fdc20861e7522')}
 assert (current['product_version'],current['database_schema'],current['commit']) == (predecessor['old_product'],predecessor['old_schema'],predecessor['old_commit'])
 assert before['status']['install_state']['database_schema_current']==current['database_schema']
 assert before['release']==current['release_dir']
@@ -144,6 +144,7 @@ delta_bases={
     '0.2.0-dev.fpv24': ('fpv24','sha256:34aa6dd9e9ecff09015fe45c34d22e204bc6ca43c223413f6329bfba9c4aa92c'),
     '0.2.0-dev.fpv25': ('fpv25','sha256:ee028acaa06c1f319bc650926a1641e4dac0ba5c6ab129843edb3c3417bdd081'),
     '0.2.0-dev.fpv27': ('fpv27','sha256:17a31a42222e2efcd7708563385398978a11442d5452cb5596eb1f24b8f1f2bb'),
+    '0.2.0-dev.fpv28': ('fpv28','sha256:cbcb8abf8a7bba46828e3c1d40584f93c3db44a846dbbee50ed29cc416b8cb87'),
 }
 if old['product_version'] in delta_bases:
     basis,digest=delta_bases[old['product_version']]
@@ -172,7 +173,7 @@ assert all(after['database'][table]==before['database'][table] for table in stab
 old_migrations,new_migrations=before['migration_rows'],after['migration_rows']
 old_count=int(old['database_schema'])
 target_count=int(new['database_schema'])
-assert old_count in (45,46,47,49) and len(old_migrations)==old_count and len(new_migrations)==target_count
+assert old_count in (45,46,47,49,50) and len(old_migrations)==old_count and len(new_migrations)==target_count
 assert new_migrations[:old_count]==old_migrations, 'prior ledger rows changed'
 expected_names={46:'000046_add_connector_sync_control',47:'000047_add_local_account_lifecycle',
                 48:'000048_publish_investigation_evidence',49:'000049_replay_workbench_members',
@@ -195,12 +196,12 @@ replaced_members='workbench_reading_members'
 publication_relations={'evidence_publications','workbench_legacy_reading_members','workbench_replayed_reading_facts'}
 workbench_acl=after['workbench_publication_acl']
 workbench_relations=publication_relations|{replaced_members}
-if old_count==49:
-    assert workbench_relations<=set(old_acl), 'missing schema49 publication relations in predecessor'
-    assert new_acl==old_acl, 'schema50 changed the schema49 relation set or table ACL'
+if old_count>=49:
+    assert workbench_relations<=set(old_acl), 'missing established publication relations in predecessor'
+    assert new_acl==old_acl, 'upgrade changed the established relation set or table ACL'
     old_workbench_acl=before['workbench_publication_acl']
-    assert workbench_acl['owners']==old_workbench_acl['owners'], 'schema50 changed an existing workbench owner'
-    assert all(sorted(workbench_acl[k])==sorted(old_workbench_acl[k]) for k in ('tables','columns')), 'schema50 changed existing workbench permissions'
+    assert workbench_acl['owners']==old_workbench_acl['owners'], 'upgrade changed an existing workbench owner'
+    assert all(sorted(workbench_acl[k])==sorted(old_workbench_acl[k]) for k in ('tables','columns')), 'upgrade changed existing workbench permissions'
 else:
     assert all(name in new_acl and (name==replaced_members or new_acl[name]==acl) for name,acl in old_acl.items()), 'prior table ACL changed'
     new_sync_relations={'connector_sync_controls','connector_sync_slots','connector_sync_runs'} if old_count==45 else set()
@@ -213,8 +214,8 @@ assert sorted(workbench_acl['tables'])==sorted(workbench_grants)
 assert sorted(workbench_acl['columns'])==[[col,'xinsight_workspace','UPDATE',False] for col in
                                          ('calculated_total_micros','gateway_total_micros')]
 privileges=after['sync_privileges']
-if old_count==49:
-    assert privileges==before['sync_privileges'], 'schema50 changed existing connector sync permissions'
+if old_count>=49:
+    assert privileges==before['sync_privileges'], 'upgrade changed existing connector sync permissions'
 tables=('connector_sync_controls','connector_sync_slots','connector_sync_runs')
 assert privileges['owners']=={name:'xinsight_admin' for name in tables}
 expected_tables=[[table,role,'SELECT',False] for table in tables

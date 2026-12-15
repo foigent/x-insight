@@ -2,6 +2,23 @@
 
 > Public-copy note: private workstation paths and target identifiers use explicit placeholders. The private original is retained. These historical notes are not portable commands or a new qualification result.
 
+## 2026-12-15 — FPV29 media observation recovery
+
+This candidate starts from the published FPV28 authority update at `ea226e0b`.
+FPV28 could read valid Media Charge observations before backup but reject them
+after restore because the database guard expected the older wire version. The
+repair binds the expected version to the recognized media profile and preserves
+the complete document, scope and revision checks. The native PostgreSQL
+regression exercises both wire formats and rejects a mismatched version even
+when the stored hash is correct.
+
+Review the exact FPV28 signed predecessor and its same-schema migration-ledger
+and ACL assertions alongside the existing FPV27 path. The candidate keeps
+schema 50, separate recovery destinations and the existing rollback barriers.
+Use the existing protected Linux workflows and exact signed-artifact acceptance
+before publishing or qualifying a target. Named deployment instances are
+outside this release change.
+
 ## 2026-11-22 — Durable maintenance recovery and Connector follow-up
 
 The temporary checkout was absent and its uncommitted changes had no branch or
