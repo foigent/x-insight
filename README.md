@@ -10,9 +10,9 @@ Use X-Insight independently for supported imports, reported work activity, inves
 
 ## Status and support
 
-The source is public under **Apache-2.0**. The published preview is **0.2.0-dev.fpv28, schema 50**: [download the signed preview](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28) and follow the [installation guide](docs/community/getting-started.md). The complete product source includes access control, investigation, workbench, connectors, and managed installation code. There is no separate paid feature tree. Authentication, source/project grants, trusted release verification, and tenant boundaries remain enforced.
+The source is public under **Apache-2.0**. The published preview is **0.2.0-dev.fpv29, schema 50**: [download the signed preview](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv29) and follow the [installation guide](docs/community/getting-started.md). The complete product source includes access control, investigation, workbench, connectors, and managed installation code. There is no separate paid feature tree. Authentication, source/project grants, trusted release verification, and tenant boundaries remain enforced.
 
-FPV28 is a development preview for a **single deployment tenant**. Verify the published archive using the authority commit linked on the [FPV28 release page](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28). The [status matrix](docs/community/release-readiness.md) records release, Linux and installed-host acceptance.
+FPV29 is a development preview for a **single deployment tenant**. Verify the published archive using the authority commit linked on the [FPV29 release page](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv29). The [status matrix](docs/community/release-readiness.md) records release, Linux and installed-host acceptance.
 
 The UI defaults to English, with a persistent Simplified Chinese selector. The same-version offline manual is embedded at `/manual/en-US/` and `/manual/zh-CN/`. API codes, source identities, raw evidence, currency, and saved reading scope do not change with the UI language.
 
@@ -32,7 +32,7 @@ The UI defaults to English, with a persistent Simplified Chinese selector. The s
 
 1. Use the [packaged-preview walkthrough](docs/community/getting-started.md). It explains the verified download, host preparation, and native first-owner activation after a new installation; each holder sets their own password. A package user does not need Go, Node.js, or a source build.
 2. Follow [normal UniRouter connection and first-fact checks](docs/community/getting-started.md#connect-unirouter-and-verify-the-pair). Each administrator confirms their own installation and grants; connection management does not grant every reader access.
-3. Read the [FPV28 manual](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/index.md) or open the manual for your installed version at `/manual/en-US/`. See the [data-handling boundaries](docs/community/data-handling.md) and the [historical FPV25 release and upgrade record](docs/community/releases/v0.2.0-dev.fpv25.md).
+3. Read the [FPV29 manual](https://github.com/foigent/x-insight/blob/0e670961674c93acdeefbc2cf4cc31be57440f52/docs/manual/en-US/index.md) or open the manual for your installed version at `/manual/en-US/`. See the [data-handling boundaries](docs/community/data-handling.md) and the [historical FPV25 release and upgrade record](docs/community/releases/v0.2.0-dev.fpv25.md).
 
 For source builds, synthetic fixtures, database/browser tests, and historical pairing recipes, use the separate [development guide](docs/community/development.md). Its pinned build tools and qualification fixtures are contributor prerequisites, not extra customer installation steps.
 

@@ -1,6 +1,6 @@
 # Public release and acceptance status
 
-X-Insight source is public under Apache-2.0. Authenticate [FPV28 / schema 50](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28) with the fixed authority linked on the canonical release. [中文安装与校验](releases/v0.2.0-dev.fpv28.md#中文速查)。
+X-Insight source is public under Apache-2.0. Authenticate [FPV29 / schema 50](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv29) with the fixed authority linked on the canonical release. [中文安装与校验](releases/v0.2.0-dev.fpv29.md#中文速查)。
 
 Start with [install → choose your password → sign in → connect UR → confirm access and the first fact](getting-started.md). Source-building and historical qualification recipes are a separate [contributor entry](development.md).
 
@@ -13,7 +13,8 @@ Both packaged manuals are `0.2.0-dev.fpv27/manual-r1`. The FPV26 label in the sc
 | Surface | Verified state | Boundary |
 | --- | --- | --- |
 | Public source | Canonical `foigent/x-insight` is public; Apache-2.0 covers project-owned product source | Dependency licenses, authentication, grants and tenant boundaries still apply |
-| Signed FPV28 | [Formal release and exact download hashes](releases/v0.2.0-dev.fpv28.md). Owner signature and byte-identical reconstruction from exact FPV27 passed. [Protected main CI](https://github.com/foigent/x-insight/actions/runs/49130859754) passed the installed Linux scenarios with the same payload and temporary CI trust. | Owner-signed package installation and paired recovery on a dedicated ECS remain pending. |
+| Signed FPV29 | [Formal release and exact hashes](releases/v0.2.0-dev.fpv29.md). Owner signature and exact FPV28 reconstruction passed. [Protected main CI](https://github.com/foigent/x-insight/actions/runs/49473993460) qualified FPV28 and FPV27 upgrades. | Owner-signed package installation and paired recovery on the dedicated target are recorded separately. |
+| Historical signed FPV28 | [Formal release and exact download hashes](releases/v0.2.0-dev.fpv28.md). Owner signature and byte-identical reconstruction from exact FPV27 passed. [Protected main CI](https://github.com/foigent/x-insight/actions/runs/49130859754) passed the installed Linux scenarios with the same payload and temporary CI trust. | Owner-signed package installation and paired recovery on a dedicated ECS remain pending. |
 | Historical signed FPV27 | Published 2026-11-23 (UTC). The [FPV27 release record](releases/v0.2.0-dev.fpv27.md) binds the signed package. Exact product CI and protocol, eleven Linux test-signing scenarios, anonymous cold source build and byte-identical reconstruction from owner-signed FPV25 passed | Owner-signed fresh installation in [one public qualification run](https://github.com/foigent/x-insight/actions/runs/45122118301). Ubuntu 22.04 with container PostgreSQL 16 — passed. Ubuntu 24.04 with native PostgreSQL 16 — passed. Original-host upgrade acceptance is tracked separately. |
 | Historical FPV25 (2026-11-14 UTC) | [FPV25 release record](releases/v0.2.0-dev.fpv25.md), product source `b77fa1d7cff40a9adafe495d1c4951632819a4d3`. Exact product CI and protocol, ten Linux qualification lanes, owner signature, and anonymous signed reconstruction and extraction from the exact FPV24 package passed | [Public release and 12 assets](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv25) and [immutable release authority](https://github.com/foigent/x-insight/blob/59f65bdbdc79dd0d5fff854e09dd44b10cf398d1/docs/community/release-authority.json) |
 | FPV25 installed host | Native preserving FPV24→FPV25 upgrade with a private backup and verified isolated restore. Schema 47, original deployment, existing account and grant digests, and service readiness verified | Original Ubuntu 22.04 amd64/container-PG16 host. The owner/reader browser and installed UR 1.15.7→XI FPV25 joint results were tracked separately at the FPV25 checkpoint |
@@ -68,6 +69,6 @@ Linux or installed UR/XI evidence. See the [cold-build scope](development.md).
 
 Public dependency access uses exact pinned public repositories with read-only job credentials. Release-relevant PRs retain current signed-artifact/fresh-install gates and negative authorization checks. Documentation routing is determined by the existing CI classifier; this document does not change it. `Backend Tests` remains the protected aggregate check.
 
-The [signed-distribution guide](signed-distribution.md) covers the published FPV28 preview. It also retains the separate maintainer procedure. The frozen rc13 and earlier preview records retain their original scope.
+The [signed-distribution guide](signed-distribution.md) covers the published FPV29 preview. It also retains the separate maintainer procedure. The frozen rc13 and earlier preview records retain their original scope.
 
 Private build paths, credentials, raw customer content and internal operations evidence do not belong in the public repository.

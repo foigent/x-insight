@@ -4,15 +4,15 @@
 
 **Install → choose your own password → sign in → connect UniRouter → confirm access and the first fact.**
 
-Use the published package for this route. A package user does not need Go, Node.js, a source checkout or qualification fixtures. A new FPV28 installation needs no pre-created account file or default password: the first owner activates through the native handoff after installation.
+Use the published package for this route. A package user does not need Go, Node.js, a source checkout or qualification fixtures. A new FPV29 installation needs no pre-created account file or default password: the first owner activates through the native handoff after installation.
 
 ## Available preview
 
-The source is public under Apache-2.0. [FPV28](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28) is the signed Linux amd64 development preview with schema 50. See the [current status](release-readiness.md) for the exact release and installed-host evidence.
+The source is public under Apache-2.0. [FPV29](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv29) is the signed Linux amd64 development preview with schema 50. See the [current status](release-readiness.md) for the exact release and installed-host evidence.
 
 ## 1. Prepare and complete the packaged installation
 
-Use the [FPV28 release record](releases/v0.2.0-dev.fpv28.md) and pin the authority commit linked on the [canonical release](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28) before executing the verifier. The product source is `1898b06751c5042cc598f4d4c94fdc20861e7522`.
+Use the [FPV29 release record](releases/v0.2.0-dev.fpv29.md) and pin the authority commit linked on the [canonical release](https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv29) before executing the verifier. The product source is `0e670961674c93acdeefbc2cf4cc31be57440f52`.
 
 An operator prepares the documented system dependencies, dedicated empty PostgreSQL 16 database, four distinct protected database credentials, service account and HTTPS origin. The CLI accepts Ubuntu 22.04/24.04 amd64 with systemd; one accepted Ubuntu 22.04/container-PG16 host does not qualify every topology.
 
@@ -20,11 +20,11 @@ Follow [verify, extract, check and install](signed-distribution.md#consumer-veri
 
 ## 2. Activate the first owner and choose your own password
 
-For a new installation without imported accounts, follow [Accounts and project reading](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/accounts.md#first-owner-and-existing-installations). An authorized host administrator uses the verified installed controller's `access bootstrap-owner --check`, then its normal operation with an exact new output file in a private directory. The native handoff points to that installation's approved HTTPS origin.
+For a new installation without imported accounts, follow [Accounts and project reading](https://github.com/foigent/x-insight/blob/0e670961674c93acdeefbc2cf4cc31be57440f52/docs/manual/en-US/accounts.md#first-owner-and-existing-installations). An authorized host administrator uses the verified installed controller's `access bootstrap-owner --check`, then its normal operation with an exact new output file in a private directory. The native handoff points to that installation's approved HTTPS origin.
 
 The holder opens the securely delivered activation link, chooses and confirms a unique password of at least 12 characters, then signs in normally. Links last 15 minutes and can be used once. Do not send passwords or activation/recovery links through chat, command arguments, logs or public reports. The page removes the bearer from the URL; keep the original handoff private and do not refresh an unfinished password page or reuse its stripped address.
 
-An upgrade imports a validated existing account file once, preserving stable identities, roles and passwords; thereafter the database is authoritative. Do not bootstrap a second owner, edit the old file to reset a live password, or repeat activation for an existing active account. Daily reader/reviewer invitations, recovery and disable/enable use the owner **Accounts** page. For an existing username, use **Create recovery link** on that exact row under **Existing accounts**. The **Invite a reader or reviewer** section creates a new account through **Create activation link**. Inviting an existing username is rejected and produces no new link. **Password setup required** means activation or recovery has started but the holder has not completed password setup. Holders set their own passwords. See [normal account operations](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/accounts.md#normal-account-operations).
+An upgrade imports a validated existing account file once, preserving stable identities, roles and passwords; thereafter the database is authoritative. Do not bootstrap a second owner, edit the old file to reset a live password, or repeat activation for an existing active account. Daily reader/reviewer invitations, recovery and disable/enable use the owner **Accounts** page. For an existing username, use **Create recovery link** on that exact row under **Existing accounts**. The **Invite a reader or reviewer** section creates a new account through **Create activation link**. Inviting an existing username is rejected and produces no new link. **Password setup required** means activation or recovery has started but the holder has not completed password setup. Holders set their own passwords. See [normal account operations](https://github.com/foigent/x-insight/blob/0e670961674c93acdeefbc2cf4cc31be57440f52/docs/manual/en-US/accounts.md#normal-account-operations).
 
 ## 3. Sign in over HTTPS
 
@@ -60,7 +60,7 @@ On an existing connection, search for the exact Request ID before starting any s
 
 First verify UR export eligibility and the exact source, project, ID and time range. If the fact has yet to arrive on a new connection in its default manual mode or an existing connection already in manual mode, an authorized operator can verify the active collection scope and use **Sync once** on that connection. The run is bounded and can collect other eligible records within that scope.
 
-In **Connectors**, an authorized operator can use **Refresh local status** to check the last outgoing check, last data commit and the sync outcome without starting a fetch. Empty, partial and error results call for different checks. Share the safe diagnostic code if present. If the response to a submitted sync was lost, confirm the prior request in the product before starting another operation. If the owner can find the record and the reader cannot, check the reader's current source/project and metadata grants. Share neither connection secrets nor customer bodies. See the [FPV28 synchronization manual](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/connection-sync.md), [ordinary-user grants](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/en-US/index.md#grant-ordinary-users-the-right-scope), and [data handling](data-handling.md).
+In **Connectors**, an authorized operator can use **Refresh local status** to check the last outgoing check, last data commit and the sync outcome without starting a fetch. Empty, partial and error results call for different checks. Share the safe diagnostic code if present. If the response to a submitted sync was lost, confirm the prior request in the product before starting another operation. If the owner can find the record and the reader cannot, check the reader's current source/project and metadata grants. Share neither connection secrets nor customer bodies. See the [FPV29 synchronization manual](https://github.com/foigent/x-insight/blob/0e670961674c93acdeefbc2cf4cc31be57440f52/docs/manual/en-US/connection-sync.md), [ordinary-user grants](https://github.com/foigent/x-insight/blob/0e670961674c93acdeefbc2cf4cc31be57440f52/docs/manual/en-US/index.md#grant-ordinary-users-the-right-scope), and [data handling](data-handling.md).
 
 See the [public release status and bilingual packaged-manual erratum](release-readiness.md) for verified preview results and their scope.
 
