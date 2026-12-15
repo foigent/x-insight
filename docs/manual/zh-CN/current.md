@@ -15,7 +15,7 @@ X-Insight（XI）可独立用于受支持的数据导入、工作活动报告、
 | 应用 | Linux amd64；受管安装使用 systemd |
 | 安装器运行主机前置 | Ubuntu 22.04 或 24.04 amd64、systemd；精确制品／拓扑资格另行验证 |
 | 原文记载的隔离验证配置 | Ubuntu 24.04 guest、原生 PostgreSQL；不代表当前 schema 50 Target 已验 |
-| 待取得的原生主机制品资格 | Ubuntu 22.04／固定镜像 PostgreSQL16 容器，以及 Ubuntu 24.04／原生 PostgreSQL16；schema 50 新装待验，FPV22 至 FPV25 以及 FPV27、FPV28 的增量还原与升级须在 Ubuntu 22.04／容器 PostgreSQL16 验证 |
+| 待取得的原生主机制品资格 | Ubuntu 22.04／固定镜像 PostgreSQL16 容器，以及 Ubuntu 24.04／原生 PostgreSQL16；schema 50 新装待验，FPV22 至 FPV25 以及 FPV27、FPV28 的历史增量还原与升级资格须在 Ubuntu 22.04／容器 PostgreSQL16 验证 |
 | 配置 | `xinsight.config.v1` |
 | API | `xinsight.investigation.v1`、`xinsight.access.v1`, `xinsight.accounts.v1` |
 | 默认语言 | English；语言控件可切换简体中文 |
@@ -64,8 +64,8 @@ dry-run 只读检查身份与工具链；prepare-only 构建二进制和 payload
 独立核对 bootstrap verifier 与信任权威后，验签并解入全新目录：
 
 ```text
-xinsight-release verify --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv28
-xinsight-release extract --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --destination /approved/staging/candidate --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv28
+xinsight-release verify --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv29
+xinsight-release extract --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --destination /approved/staging/candidate --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv29
 sudo /approved/staging/candidate/bin/xinsightctl version --json
 ```
 
@@ -81,7 +81,7 @@ sudo /opt/x-insight/current/bin/xinsightctl status
 
 只在预检通过且部署已获授权后运行实际安装。安装创建受管部署身份，不得复制或编辑；首次安装不会自动接入 UniRouter 或启动未配置 worker。应用和数据库保持 loopback；浏览器登录前配置批准的 HTTPS origin 与可信本地 TLS terminator。未登录产品请求跳转登录，API 返回401；cookie 保持 Secure/HttpOnly/SameSite。浏览器在普通 HTTP 上拒绝提交密码。
 
-已有 FPV25 安装时，使用受管升级流程。若按发布权威选择增量传输，先用已核实的独立 `xinsight-release` 和本机缓存的准确 FPV25 签名包还原目标完整包。验签并解出目标后，用目标目录的 `xinsightctl upgrade --check` 核对当前安装、数据库和备份条件。按维护窗口保留原安装与数据。
+已有安装时使用受管升级流程。若发布权威提供 FPV29 差分，使用已核实的独立 `xinsight-release` 和权威记录指定的本机缓存 FPV28 签名包还原目标完整包。从 FPV27 或其他旧版走受支持的升级路径时，使用 FPV29 全量包。验签并解出目标后，用目标目录的 `xinsightctl upgrade --check` 核对当前安装、数据库和备份条件。按维护窗口保留原安装与数据。
 
 ## 首次来源接入
 
