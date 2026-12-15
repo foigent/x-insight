@@ -1,8 +1,8 @@
 # 从 UniRouter 到 X-Insight 的首条执行记录
 
-[English guide](getting-started.md#find-the-same-request-in-x-insight) · 对应 FPV28 签名预览版（schema 50）
+[English guide](getting-started.md#find-the-same-request-in-x-insight) · 对应 FPV29 签名预览版（schema 50）
 
-先按 [FPV28 中文下载与验签速查](releases/v0.2.0-dev.fpv28.md#中文速查)和[安装、首个账号与连接指南](getting-started.md)准备两端。账号持有人在各自已批准的 HTTPS 入口登录。已有有效连接时沿用同一来源和项目。[发布状态与验收范围](release-readiness.md)说明当前版本及已验范围。
+先按 [FPV29 中文下载与验签速查](releases/v0.2.0-dev.fpv29.md#中文速查)和[安装、首个账号与连接指南](getting-started.md)准备两端。账号持有人在各自已批准的 HTTPS 入口登录。已有有效连接时沿用同一来源和项目。[发布状态与验收范围](release-readiness.md)说明当前版本及已验范围。
 
 ## 用同一请求查找并对账
 
@@ -18,4 +18,4 @@
 
 没有记录时，先核对 UR 是否允许导出、来源及项目、请求 ID 和时间范围。如果事实尚未到达，且连接是默认手动的新连接或原本就在手动模式的已有连接，由有权的操作者核实当前采集范围后，在这个连接上选**同步一次**。该操作有运行上限，也可能接收范围内的其他合规记录。
 
-获准的操作者可在**连接器**点**刷新本地状态**，查看最近出站检查、最近数据提交和同步结果。刷新只读取状态。区分空结果、部分完成和错误，有安全诊断代码就记录该代码。若提交同步后响应丢失，先在产品里确认先前请求。若 owner 能找到而 reader 找不到，核对 reader 当前的来源、项目与元数据授权。不要分享连接密钥或客户正文。详见[随版中文连接同步手册](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/zh-CN/connection-sync.md)、[账号与项目阅读](https://github.com/foigent/x-insight/blob/1898b06751c5042cc598f4d4c94fdc20861e7522/docs/manual/zh-CN/accounts.md)和[数据处理边界](data-handling.md)。
+获准的操作者可在**连接器**点**刷新本地状态**，查看最近出站检查、最近数据提交和同步结果。刷新只读取状态。区分空结果、部分完成和错误，有安全诊断代码就记录该代码。若提交同步后响应丢失，先在产品里确认先前请求。若 owner 能找到而 reader 找不到，核对 reader 当前的来源、项目与元数据授权。不要分享连接密钥或客户正文。详见[随版中文连接同步手册](https://github.com/foigent/x-insight/blob/0e670961674c93acdeefbc2cf4cc31be57440f52/docs/manual/zh-CN/connection-sync.md)、[账号与项目阅读](https://github.com/foigent/x-insight/blob/0e670961674c93acdeefbc2cf4cc31be57440f52/docs/manual/zh-CN/accounts.md)和[数据处理边界](data-handling.md)。

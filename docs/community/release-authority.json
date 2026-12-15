@@ -1,6 +1,6 @@
 {
   "record_kind": "Foigent X-Insight release public-key authority",
-  "state": "FPV28 owner-signed development preview. The canonical release record pins the immutable authority commit.",
+  "state": "FPV29 owner-signed development preview. The canonical release record pins the immutable authority commit.",
   "product": "x-insight",
   "release_version_scope": [
     "0.2.0-dev.fpv19",
@@ -11,7 +11,8 @@
     "0.2.0-dev.fpv24",
     "0.2.0-dev.fpv25",
     "0.2.0-dev.fpv27",
-    "0.2.0-dev.fpv28"
+    "0.2.0-dev.fpv28",
+    "0.2.0-dev.fpv29"
   ],
   "release_channel": "release_candidate",
   "algorithm": "ed25519",
@@ -21,109 +22,109 @@
   "UR_key_label": "ur-community-upgrade-20261011-a",
   "XI_purpose_approved_at": "2026-10-18T10:42:42.832Z",
   "not_before": "2026-10-18T10:42:42.832Z",
-  "not_after": "2026-12-13T15:56:41Z",
-  "time_policy": "The verifier compares signed manifest.created_at with the publisher key validity interval. The publisher upper endpoint for FPV28 equals the formal FPV28 product source commit time.",
-  "new_XI_private_representation": "The FPV28 issuer reused the existing owner Ed25519 material for this exact release. Public distribution provides the trust record and signed outputs.",
+  "not_after": "2026-12-15T05:48:35Z",
+  "time_policy": "The verifier compares manifest.created_at with the key interval. FPV29 extends the upper endpoint to its exact product source commit time.",
+  "new_XI_private_representation": "The FPV29 issuer reused the existing owner Ed25519 material for the exact release. Public distribution provides the trust record and signed outputs.",
   "authority_channel": {
     "repository": "https://github.com/foigent/x-insight",
     "record_path": "docs/community/release-authority.json",
     "consumer_rule": "Pin the actual authority-record commit and formal source commit named in the approved final release record; do not trust mutable main or a commit supplied only by the package.",
-    "attestation_basis": "The release owner authorizes the unchanged public fingerprint for the listed release scopes, including the exact FPV28 archive and detached signed manifest. Earlier fixed authority records remain authoritative for their respective issues.",
+    "attestation_basis": "The owner authorized the unchanged public fingerprint for the listed release scopes, including the exact FPV29 archive and detached manifest. Prior releases retain their historic authority records.",
     "administrative_boundary": "Authority source and Release may share the same owner GitHub account. This model trusts that canonical owner identity; it does not assert an independent administrative domain or resistance to full owner-account compromise."
   },
   "public_trust_store": "docs/community/trusted-release-keys.json",
-  "public_trust_store_sha256": "sha256:7563c58760d5eb0fec06d5ca91827b80a3efd1fab62d5bb82a7dac3e1ee33644",
+  "public_trust_store_sha256": "sha256:25d43c3a8bc899203e1da5fa9f8df9e327ba87f9640edb37c0c2e15cf3ca4e36",
   "formal_release": {
-    "product_version": "0.2.0-dev.fpv28",
-    "source_commit": "1898b06751c5042cc598f4d4c94fdc20861e7522",
-    "source_tree": "8130c15e4f715d65cdef0118e4705890c4fc361e",
+    "product_version": "0.2.0-dev.fpv29",
+    "source_commit": "0e670961674c93acdeefbc2cf4cc31be57440f52",
+    "source_tree": "81647f41d850219bf87e45e9d00f223edf503c35",
     "release_channel": "release_candidate",
-    "canonical_release_tag": "v0.2.0-dev.fpv28",
-    "canonical_release_url": "https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28",
+    "canonical_release_tag": "v0.2.0-dev.fpv29",
+    "canonical_release_url": "https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv29",
     "publication_state": "see_canonical_release_record",
-    "bundle_name": "xinsight-v0.2.0-dev.fpv28-linux-amd64-1898b06751c5042cc598f4d4c94fdc20861e7522.tar.gz",
-    "bundle_bytes": 22496764,
-    "bundle_sha256": "sha256:cbcb8abf8a7bba46828e3c1d40584f93c3db44a846dbbee50ed29cc416b8cb87",
-    "manifest_sha256": "sha256:1362dcf91552663f8ec4dffbab1b3445af928060924c1c150e0680b66223f927",
-    "payload_sha256": "sha256:d8864dfa67f0c01d88d1e50fff502d845a4f537b55108fe887b8074ca0a3d139",
-    "manifest_created_at": "2026-12-13T15:56:41Z",
-    "bootstrap_name": "xinsight-release-linux-amd64-1898b06751c5042cc598f4d4c94fdc20861e7522",
+    "bundle_name": "xinsight-v0.2.0-dev.fpv29-linux-amd64-0e670961674c93acdeefbc2cf4cc31be57440f52.tar.gz",
+    "bundle_bytes": 22498732,
+    "bundle_sha256": "sha256:73cab3945c7e620c95eee58c46c5946e67de903a06caf8d88b449d9fcd934a88",
+    "manifest_sha256": "sha256:e019bcf2daf5324857aa6c322c17c0bfceeb77bf99909af4529fcf9fd9fd2308",
+    "payload_sha256": "sha256:42e73004d76b89bc08f0b7e3a40a1c3ca7443805972300082df62327a23a5fa5",
+    "manifest_created_at": "2026-12-15T05:48:35Z",
+    "bootstrap_name": "xinsight-release-linux-amd64-0e670961674c93acdeefbc2cf4cc31be57440f52",
     "bootstrap_bytes": 8261780,
-    "bootstrap_sha256": "sha256:ad4af2f75f7f05da1e613e2eb50596d4640e78c4400d107253f583f285233ffe",
-    "public_trust_store_sha256": "sha256:7563c58760d5eb0fec06d5ca91827b80a3efd1fab62d5bb82a7dac3e1ee33644",
+    "bootstrap_sha256": "sha256:95e755fa571bdc7084804a45aaddef203f6a01e0aafc01429cd28c6a16aa56ae",
+    "public_trust_store_sha256": "sha256:25d43c3a8bc899203e1da5fa9f8df9e327ba87f9640edb37c0c2e15cf3ca4e36",
     "database_schema": "50",
-    "installation_guide": "docs/community/releases/v0.2.0-dev.fpv28.md",
-    "qualification_status": "Protected main CI exercised the byte-identical payload with CI signing on Ubuntu 22.04 with container PostgreSQL 16 and Ubuntu 24.04 with native PostgreSQL 16. The exact signed FPV27 predecessor passed the preserving upgrade in that suite. The owner-signed FPV28 archive was verified with the formal publisher key and rebuilt byte-for-byte from FPV27. Installation and paired recovery with the owner-signed target on a customer or dedicated ECS remain pending.",
+    "installation_guide": "docs/community/releases/v0.2.0-dev.fpv29.md",
+    "qualification_status": "Protected main CI qualified Ubuntu 22.04 and Ubuntu 24.04 with PostgreSQL 16 using the matched payload and CI signing. The exact signed FPV28 (50 → 50) and FPV27 (49 → 50) sources both passed preserving upgrades. The formal publisher signature and byte-for-byte reconstruction from FPV28 were verified. Owner-signed package installation and paired recovery on a dedicated target are tracked separately.",
     "delta": {
       "codec": "zstd-raw-tar-v1",
-      "basis_archive_name": "xinsight-v0.2.0-dev.fpv27-linux-amd64-4d2f53b048f63439fff59f6194946953732ea106.tar.gz",
+      "basis_archive_name": "xinsight-v0.2.0-dev.fpv28-linux-amd64-1898b06751c5042cc598f4d4c94fdc20861e7522.tar.gz",
       "basis": {
-        "commit": "4d2f53b048f63439fff59f6194946953732ea106",
-        "version": "0.2.0-dev.fpv27",
+        "commit": "1898b06751c5042cc598f4d4c94fdc20861e7522",
+        "version": "0.2.0-dev.fpv28",
         "bundle": {
-          "bytes": 22480265,
-          "sha256": "sha256:17a31a42222e2efcd7708563385398978a11442d5452cb5596eb1f24b8f1f2bb"
+          "bytes": 22496764,
+          "sha256": "sha256:cbcb8abf8a7bba46828e3c1d40584f93c3db44a846dbbee50ed29cc416b8cb87"
         },
         "raw_tar": {
-          "bytes": 63224320,
-          "sha256": "sha256:ac90ea7282200d208fdfbddeef00862bc9241c53753f1b2b5e18082c4c9fc96e"
+          "bytes": 63297024,
+          "sha256": "sha256:65462413fd3be73d8692c96b6b43180c265a116b340c81145b28d9b073738210"
         }
       },
       "plan_name": "delta.json",
-      "plan_sha256": "sha256:9439ab43dbfad49165e8a9b0771a221ee864c9c1786092da8f7d33b31f866973",
+      "plan_sha256": "sha256:56ab6e41db412255d87e5783a8c322d65acdd33ecb702c955d1cf109f6abb9a2",
       "patch_name": "payload.zst",
       "manifest_name": "release-manifest.json",
       "signature_name": "release-manifest.sig",
       "compressed_bootstrap_name": "xinsight-release-linux-amd64.gz"
     },
     "release_assets": {
-      "INSTALL-AND-VERIFY-FPV28.md": {
-        "bytes": 1779,
-        "sha256": "sha256:7534cfa312580a09c31e3a84374bde9dd6842bfc1292bc315d75537688aa37dc"
+      "INSTALL-AND-VERIFY-FPV29.md": {
+        "bytes": 1533,
+        "sha256": "sha256:095d321c4d3ad7f91c0c2ac136f5d7c8fb8721e4b7f78524d932069ad79a2ce7"
       },
       "RELEASE-NOTES.md": {
-        "bytes": 1314,
-        "sha256": "sha256:c351e3218616640f6311991ae4ea64c813091c7e61fa574c241f3100166c4d64"
+        "bytes": 1103,
+        "sha256": "sha256:392f5a52f02c8a9b242ee31975ff50efa31c2e7c6f56b4b4ba9743ec1b9e049e"
       },
       "SHA256SUMS": {
         "bytes": 1070,
-        "sha256": "sha256:400a2a2011a31f1205c074a8f09aa91c4bb6f7b0a9371e66c40f7782e9182696"
+        "sha256": "sha256:dd5741561d32b44873402e297e23b861b5d6a59c770d7a3010fc2bdb8f021e65"
       },
       "delta.json": {
         "bytes": 1290,
-        "sha256": "sha256:9439ab43dbfad49165e8a9b0771a221ee864c9c1786092da8f7d33b31f866973"
+        "sha256": "sha256:56ab6e41db412255d87e5783a8c322d65acdd33ecb702c955d1cf109f6abb9a2"
       },
       "payload.zst": {
-        "bytes": 8711221,
-        "sha256": "sha256:8543a2a4876e34f1e3d8d05a61f07d267d580681c6a58b5629aa7f99be403246"
+        "bytes": 1433454,
+        "sha256": "sha256:0e622da4b334ff1ea90ad3faca9bfd4da272fbcef1d8e8053e4009a95dde31b3"
       },
       "release-manifest.json": {
-        "bytes": 50312,
-        "sha256": "sha256:1362dcf91552663f8ec4dffbab1b3445af928060924c1c150e0680b66223f927"
+        "bytes": 50335,
+        "sha256": "sha256:e019bcf2daf5324857aa6c322c17c0bfceeb77bf99909af4529fcf9fd9fd2308"
       },
       "release-manifest.sig": {
         "bytes": 387,
-        "sha256": "sha256:4c6b03f12b11742be4672dc65ccbe88ac33682f9d0a7c9b21740dd17df4bdb27"
+        "sha256": "sha256:52df46f655255aebb036b354c16e9b327b8145892d1e5dd577e80fcb66cab628"
       },
       "trusted-release-keys.json": {
         "bytes": 598,
-        "sha256": "sha256:7563c58760d5eb0fec06d5ca91827b80a3efd1fab62d5bb82a7dac3e1ee33644"
+        "sha256": "sha256:25d43c3a8bc899203e1da5fa9f8df9e327ba87f9640edb37c0c2e15cf3ca4e36"
       },
       "verify-result.json": {
         "bytes": 645,
-        "sha256": "sha256:08d491c3808db760c299ff7b8f2057d2b531ff1b42d0540b9734ada74a00dd37"
+        "sha256": "sha256:b3c9a980327956370bd0097d961f1ce9be79c11e4f0259308d50db2e8616d9d5"
       },
-      "xinsight-release-linux-amd64-1898b06751c5042cc598f4d4c94fdc20861e7522": {
+      "xinsight-release-linux-amd64-0e670961674c93acdeefbc2cf4cc31be57440f52": {
         "bytes": 8261780,
-        "sha256": "sha256:ad4af2f75f7f05da1e613e2eb50596d4640e78c4400d107253f583f285233ffe"
+        "sha256": "sha256:95e755fa571bdc7084804a45aaddef203f6a01e0aafc01429cd28c6a16aa56ae"
       },
       "xinsight-release-linux-amd64.gz": {
-        "bytes": 3241771,
-        "sha256": "sha256:b32159c2b5bdc3bba704a8c8b4cef57a3773e125b0ab814bfe9ac21374faac5a"
+        "bytes": 3241770,
+        "sha256": "sha256:b8e173117304bebed47f8a0a18c6c3946e9bfd935cf4e2143daf69d7ee2006a6"
       },
-      "xinsight-v0.2.0-dev.fpv28-linux-amd64-1898b06751c5042cc598f4d4c94fdc20861e7522.tar.gz": {
-        "bytes": 22496764,
-        "sha256": "sha256:cbcb8abf8a7bba46828e3c1d40584f93c3db44a846dbbee50ed29cc416b8cb87"
+      "xinsight-v0.2.0-dev.fpv29-linux-amd64-0e670961674c93acdeefbc2cf4cc31be57440f52.tar.gz": {
+        "bytes": 22498732,
+        "sha256": "sha256:73cab3945c7e620c95eee58c46c5946e67de903a06caf8d88b449d9fcd934a88"
       }
     }
   },
@@ -484,6 +485,15 @@
       "bundle_sha256": "sha256:17a31a42222e2efcd7708563385398978a11442d5452cb5596eb1f24b8f1f2bb",
       "manifest_sha256": "sha256:a5693455b2f0d235576cda7bc14f5e015e45b3d5b6b4ecf864cb41a8f67011bc",
       "public_trust_store_sha256": "sha256:031e95661bf4d7d94b9d41dffcf03998d702f76c4a30afe858fc06319c48f50c"
+    },
+    {
+      "product_version": "0.2.0-dev.fpv28",
+      "source_commit": "1898b06751c5042cc598f4d4c94fdc20861e7522",
+      "canonical_release_url": "https://github.com/foigent/x-insight/releases/tag/v0.2.0-dev.fpv28",
+      "bundle_sha256": "sha256:cbcb8abf8a7bba46828e3c1d40584f93c3db44a846dbbee50ed29cc416b8cb87",
+      "manifest_sha256": "sha256:1362dcf91552663f8ec4dffbab1b3445af928060924c1c150e0680b66223f927",
+      "public_trust_store_sha256": "sha256:7563c58760d5eb0fec06d5ca91827b80a3efd1fab62d5bb82a7dac3e1ee33644",
+      "authority_record_url": "https://github.com/foigent/x-insight/blob/ea226e0be0fe324b18e814a341ff26bac70eb3a6/docs/community/release-authority.json"
     }
   ]
 }
