@@ -15,7 +15,7 @@ Product `0.2.0-dev.fpv29`; manual `0.2.0-dev.fpv29/manual-r1`.
 | Application | Linux amd64; systemd for managed installations |
 | Installer runtime host prerequisite | Ubuntu 22.04 or 24.04 amd64 with systemd; exact artifact/topology qualification is separate |
 | Previously documented isolated validation profile | Ubuntu 24.04 guest with native PostgreSQL; not current schema 50 Target acceptance |
-| Pending native-host artifact qualification | Ubuntu 22.04 with a dedicated pinned PostgreSQL 16 container, and Ubuntu 24.04 with native PostgreSQL 16; schema 50 fresh install pending on both profiles, with delta reconstruction and upgrade from FPV22 through FPV25, FPV27, and FPV28 pending on Ubuntu 22.04 with container PostgreSQL 16 |
+| Pending native-host artifact qualification | Ubuntu 22.04 with a dedicated pinned PostgreSQL 16 container, and Ubuntu 24.04 with native PostgreSQL 16; schema 50 fresh install pending on both profiles, with historical delta reconstruction and upgrade qualification from FPV22 through FPV25, FPV27, and FPV28 pending on Ubuntu 22.04 with container PostgreSQL 16 |
 | Configuration | `xinsight.config.v1` |
 | APIs | `xinsight.investigation.v1`, `xinsight.access.v1`, `xinsight.accounts.v1` |
 | Default language | English; Simplified Chinese is available in the language control |
@@ -64,8 +64,8 @@ Managed installation needs an explicitly selected, qualified host, a dedicated e
 After independently checking the bootstrap verifier and trust authority, verify and extract into a new directory:
 
 ```text
-xinsight-release verify --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv28
-xinsight-release extract --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --destination /approved/staging/candidate --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv28
+xinsight-release verify --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv29
+xinsight-release extract --artifact /approved/candidate.tar.gz --trust-store /etc/x-insight/trusted-release-keys.json --destination /approved/staging/candidate --expected-commit EXACT_COMMIT --expected-version 0.2.0-dev.fpv29
 sudo /approved/staging/candidate/bin/xinsightctl version --json
 ```
 
@@ -81,7 +81,7 @@ sudo /opt/x-insight/current/bin/xinsightctl status
 
 Only run the mutating install after its preflight passes and the deployment is authorized. Installation creates the managed deployment identity; do not copy or edit it. A first install does not automatically connect to UniRouter or start an unconfigured source worker. Keep application/database listeners on loopback and configure the approved HTTPS origin and trusted local TLS terminator before browser login. Unauthenticated product navigation redirects to login; unauthenticated API calls return401. Session cookies remain Secure/HttpOnly/SameSite. The browser refuses password submission over plain HTTP.
 
-For an existing FPV25 installation, follow the managed upgrade procedure. If the release authority admits delta transfer, use the independently verified `xinsight-release` and the exact cached signed FPV25 bundle to reconstruct the complete target. Verify and extract it, then use the target payload’s `xinsightctl upgrade --check` to check the current installation, database and backup requirements. Preserve the installation and its data during the approved maintenance window.
+For an existing installation, follow the managed upgrade procedure. If the release authority publishes a delta for FPV29, reconstruct the complete target with the independently verified `xinsight-release` and the exact cached signed FPV28 bundle named by that authority. Use the full FPV29 archive for a supported upgrade from FPV27 or an earlier version. Verify and extract the target, then use its `xinsightctl upgrade --check` to check the current installation, database and backup requirements. Preserve the installation and its data during the approved maintenance window.
 
 ## Connect the first source
 
